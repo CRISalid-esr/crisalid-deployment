@@ -10,6 +10,119 @@ format:
 > the next. One section per release, newest first. A fresh installation does not need this page: follow
 > [Docker Compose - Step by Step](step-by-step.qmd).
 
+# 1.7.x → 1.7.2
+
+From 1.7.0 or 1.7.1: 1.7.1 only added a JVM option to Keycloak and needs no step of its own.
+
+## Component versions
+
+| Component | 1.7.1 | 1.7.2 |
+|---|---|---|
+| `svp-jel-proxy` | 1.0 | 1.1 (Apache Jena Fuseki 6.0.0, Java 25) |
+| Other components | | unchanged |
+
+## What changes
+
+**Published ports listen on `127.0.0.1` by default.** This is the change to check before upgrading. The host
+interface of each published port now comes from two defaults in `docker/.env`, which each project can override in its
+own `.env`:
+
+- `DEFAULT_BIND_ADDR`: ports served through a reverse proxy (SoVisu+, Keycloak, harvester UI, OpenWebUI);
+- `DEFAULT_ADMIN_BIND_ADDR`: databases, admin consoles and internal APIs (SoVisu+ PostgreSQL, Neo4j, RabbitMQ,
+  Airflow, Flower, Apollo, cvs-api).
+
+Both fall back to `127.0.0.1` when they are not set, so an unchanged `.env` already gives the new behaviour. Anything
+that reached a published port from **another host** stops working after the upgrade unless it is configured as
+described in step 2: a reverse proxy on a separate machine, the other VM of a split deployment, or a client on a
+workstation (Neo4j Browser, a PostgreSQL client, the RabbitMQ or Airflow console), which should go through an SSH
+tunnel instead.
+
+**Ports no longer published:**
+
+- `svp-jel-proxy` (3030) is only reached by the harvester over the Docker network; `SVP_JEL_PROXY_PORT` is gone.
+- OpenSearch Dashboards of `crisalid-taxi-dashboards` (5601): its port line is commented out.
+
+**Keycloak realm template.** The template has been refreshed from a sanitized export and a script,
+`keycloak/sanitize_realm_export.sh`, now produces it (see [Export Keycloak realm](export-kc-realm.qmd)). It is only
+imported when the realm is created: nothing to do on an existing realm.
+
+## 1. Check out the release
+
+```bash
+git fetch --tags origin
+git switch prod/1.7
+git merge --ff-only v1.7.2
+```
+
+The port lines of the compose files have changed. If you uncommented or edited some of them on your deployment (for
+example the AMQP line of `crisalid-bus.yaml`), `git stash` those changes before the merge and apply them again on the
+new lines, with the bind address variables of step 2 instead of a bare port.
+
+## 2. Environment files
+
+### `docker/.env` (shared)
+
+Add:
+
+```env
+# Host interface the published ports listen on (loopback by default)
+DEFAULT_BIND_ADDR=127.0.0.1
+DEFAULT_ADMIN_BIND_ADDR=127.0.0.1
+```
+
+Keep `127.0.0.1` when the reverse proxy runs on the same host. Otherwise, open only what has to be reached from
+outside, in the `.env` of the project concerned, and on the private IP rather than `0.0.0.0` when the other host is
+on a private network:
+
+| Case | Variable | Project `.env` |
+|---|---|---|
+| Reverse proxy on another host reaching Keycloak | `KC_BIND_ADDR` (or `KC_EXTRA_BIND_ADDR`, see `keycloak.yaml`) | `keycloak/.env` |
+| … reaching SoVisu+ | `SVP_BIND_ADDR` | `sovisuplus/.env` |
+| … reaching the harvester UI | `HARVESTER_BIND_ADDR` | `harvester/.env` |
+| … reaching OpenWebUI | `OWUI_BIND_ADDR` | `openwebui/.env` |
+| Split deployment: Neo4j Bolt (7687) | `NEO4J_BOLT_BIND_ADDR` | `neo4j/.env` |
+| Split deployment: AMQP (5672), port line to uncomment in `crisalid-bus.yaml` | `CRISALID_BUS_AMQP_BIND_ADDR` | `crisalid-bus/.env` |
+| Split deployment: taxi API, port line to uncomment in `crisalid-taxi.yaml` | `TAXI_BIND_ADDR`, `TAXI_API_PORT` | `crisalid-taxi/.env` |
+| Split deployment: MCP toolbox, port line to uncomment in `neo4j-mcp.yaml` | `NEO4J_MCP_BIND_ADDR`, `NEO4J_MCP_PORT` | `neo4j-mcp/.env` |
+
+The full list, with the other per-project variables, is in the
+[Security note](docker-compose.qmd#security-note) of the Docker Compose guide.
+
+::: {.callout-warning}
+## Set the project variables in the project's `.env` only
+A value in `docker/.env` always takes precedence over the project's `.env`: a `KC_BIND_ADDR` left in `docker/.env`
+silently wins over the one in `keycloak/.env`.
+:::
+
+### `docker/harvester/.env`
+
+Remove:
+
+```env
+SVP_JEL_PROXY_PORT=…    # the proxy is no longer published, the harvester reaches it on 3030 over the Docker network
+```
+
+## 3. Redeploy
+
+From `docker/`, with your usual `-f` files and `--profile` options:
+
+```bash
+docker compose -f docker-compose.yaml -f docker-compose.prod.yaml \
+  --profile … pull --include-deps
+
+docker compose -f docker-compose.yaml -f docker-compose.prod.yaml \
+  --profile … up -d
+```
+
+`svp-jel-proxy` is recreated for its new image, and every container with a published port for its new port binding.
+Then check that only the intended ports listen outside loopback (`127.0.0.1:…->…` everywhere else):
+
+```bash
+docker ps --format '{{.Names}}\t{{.Ports}}'
+```
+
+From the other hosts (reverse proxy, other VM), check that the ports they need still answer.
+
 # 1.6 → 1.7
 
 ## Component versions

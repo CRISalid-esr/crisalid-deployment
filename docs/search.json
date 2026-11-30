@@ -1454,7 +1454,7 @@
     "href": "dev/upgrading.html#component-versions",
     "title": "Upgrading between releases",
     "section": "Component versions",
-    "text": "Component versions\n\n\n\n\n\n\n\n\nComponent\n1.6\n1.7\n\n\n\n\ncrisalid-ikg\n1.6\n1.7\n\n\ncrisalid-apollo\n1.6\n1.7\n\n\nsovisuplus\n1.6\n1.7\n\n\ncrisalid-agents-chat-api\n1.6\n1.7\n\n\ncrisalid-agents-batch (chat API image)\nnot deployed\n1.7\n\n\ncrisalid-agents-owui (OpenWebUI pipelines)\n1.6\nremoved\n\n\ncrisalid-neo4j-mcp-toolbox\n1.0\n1.1\n\n\nOpenWebUI\n0.9.5\n0.13.0\n\n\nOpenSearch for the Horizon Europe topic index\nnot deployed\n2.19.3\n\n\nCDB DAGs (CDB_DAGS_REF)\nv1.1.0\nv1.2.0\n\n\nsvp-harvester, crisalid-vocab-search\n1.6\nunchanged\n\n\ncrisalid-org-registry, crisalid-taxi, svp-jel-proxy, crisalid-maintenance\n1.0\nunchanged",
+    "text": "Component versions\n\n\n\nComponent\n1.7.1\n1.7.2\n\n\n\n\nsvp-jel-proxy\n1.0\n1.1 (Apache Jena Fuseki 6.0.0, Java 25)\n\n\nOther components\n\nunchanged",
     "crumbs": [
       "Docker Compose",
       "Upgrading between releases"
@@ -1465,7 +1465,7 @@
     "href": "dev/upgrading.html#what-changes",
     "title": "Upgrading between releases",
     "section": "What changes",
-    "text": "What changes\nEnd-to-end authentication of the AI stack. This is the breaking change of the release.\n\nThe chat clients (the SoVisu+ assistant and OpenWebUI) no longer call the agents with a shared API key: they forward the Keycloak access token of the signed-in user.\nThe chat API no longer queries the MCP toolbox with a service account. It validates the user’s token (issuer, audience crisalid-agents, expiry), exchanges it for a token of audience crisalid-graph-mcp and queries the toolbox under the identity of the person, which the toolbox injects into the Cypher queries.\nThere is no “internal” Keycloak host any more: every container uses the public Keycloak URL, which is the single issuer (iss) of the stack.\nThe OpenWebUI pipelines server (crisalid-agents-owui, port 9099) is gone. A single service, crisalid-agents-chat-api (port 9100), serves every client: the NDJSON API used by SoVisu+ and an OpenAI-compatible API (chat completions) for OpenWebUI, which now sees the agents as models behind an OAuth connection instead of a pipeline behind an API key.\n\nSee Crisalid AI → Security and Keycloak → Clients & scopes.\nNew optional features, each behind its own profile:\n\nHorizon Europe topics: the topic index (horizon_europe_index profile), the Horizon topic finder agent and the Topic-to-Researcher Match batch (crisalid-agents-batch service);\nSorboBot, the research expertise agent, which relies on crisalid-taxi;\na direct sign-in route for SoVisu+ (SVP_KEYCLOAK_IDP_HINT) and a switch for its assistant (SVP_CHAT_ENABLED).",
+    "text": "What changes\nPublished ports listen on 127.0.0.1 by default. This is the change to check before upgrading. The host interface of each published port now comes from two defaults in docker/.env, which each project can override in its own .env:\n\nDEFAULT_BIND_ADDR: ports served through a reverse proxy (SoVisu+, Keycloak, harvester UI, OpenWebUI);\nDEFAULT_ADMIN_BIND_ADDR: databases, admin consoles and internal APIs (SoVisu+ PostgreSQL, Neo4j, RabbitMQ, Airflow, Flower, Apollo, cvs-api).\n\nBoth fall back to 127.0.0.1 when they are not set, so an unchanged .env already gives the new behaviour. Anything that reached a published port from another host stops working after the upgrade unless it is configured as described in step 2: a reverse proxy on a separate machine, the other VM of a split deployment, or a client on a workstation (Neo4j Browser, a PostgreSQL client, the RabbitMQ or Airflow console), which should go through an SSH tunnel instead.\nPorts no longer published:\n\nsvp-jel-proxy (3030) is only reached by the harvester over the Docker network; SVP_JEL_PROXY_PORT is gone.\nOpenSearch Dashboards of crisalid-taxi-dashboards (5601): its port line is commented out.\n\nKeycloak realm template. The template has been refreshed from a sanitized export and a script, keycloak/sanitize_realm_export.sh, now produces it (see Export Keycloak realm). It is only imported when the realm is created: nothing to do on an existing realm.",
     "crumbs": [
       "Docker Compose",
       "Upgrading between releases"
@@ -1476,7 +1476,7 @@
     "href": "dev/upgrading.html#check-out-the-release",
     "title": "Upgrading between releases",
     "section": "1. Check out the release",
-    "text": "1. Check out the release\ngit fetch --tags origin\ngit switch -c prod/1.7 v1.7.0\nDo the next two steps (environment files, Keycloak) before restarting the stack.",
+    "text": "1. Check out the release\ngit fetch --tags origin\ngit switch prod/1.7\ngit merge --ff-only v1.7.2\nThe port lines of the compose files have changed. If you uncommented or edited some of them on your deployment (for example the AMQP line of crisalid-bus.yaml), git stash those changes before the merge and apply them again on the new lines, with the bind address variables of step 2 instead of a bare port.",
     "crumbs": [
       "Docker Compose",
       "Upgrading between releases"
@@ -1485,6 +1485,61 @@
   {
     "objectID": "dev/upgrading.html#environment-files",
     "href": "dev/upgrading.html#environment-files",
+    "title": "Upgrading between releases",
+    "section": "2. Environment files",
+    "text": "2. Environment files\n\ndocker/.env (shared)\nAdd:\n# Host interface the published ports listen on (loopback by default)\nDEFAULT_BIND_ADDR=127.0.0.1\nDEFAULT_ADMIN_BIND_ADDR=127.0.0.1\nKeep 127.0.0.1 when the reverse proxy runs on the same host. Otherwise, open only what has to be reached from outside, in the .env of the project concerned, and on the private IP rather than 0.0.0.0 when the other host is on a private network:\n\n\n\n\n\n\n\n\nCase\nVariable\nProject .env\n\n\n\n\nReverse proxy on another host reaching Keycloak\nKC_BIND_ADDR (or KC_EXTRA_BIND_ADDR, see keycloak.yaml)\nkeycloak/.env\n\n\n… reaching SoVisu+\nSVP_BIND_ADDR\nsovisuplus/.env\n\n\n… reaching the harvester UI\nHARVESTER_BIND_ADDR\nharvester/.env\n\n\n… reaching OpenWebUI\nOWUI_BIND_ADDR\nopenwebui/.env\n\n\nSplit deployment: Neo4j Bolt (7687)\nNEO4J_BOLT_BIND_ADDR\nneo4j/.env\n\n\nSplit deployment: AMQP (5672), port line to uncomment in crisalid-bus.yaml\nCRISALID_BUS_AMQP_BIND_ADDR\ncrisalid-bus/.env\n\n\nSplit deployment: taxi API, port line to uncomment in crisalid-taxi.yaml\nTAXI_BIND_ADDR, TAXI_API_PORT\ncrisalid-taxi/.env\n\n\nSplit deployment: MCP toolbox, port line to uncomment in neo4j-mcp.yaml\nNEO4J_MCP_BIND_ADDR, NEO4J_MCP_PORT\nneo4j-mcp/.env\n\n\n\nThe full list, with the other per-project variables, is in the Security note of the Docker Compose guide.\n\n\n\n\n\n\nSet the project variables in the project’s .env only\n\n\n\nA value in docker/.env always takes precedence over the project’s .env: a KC_BIND_ADDR left in docker/.env silently wins over the one in keycloak/.env.\n\n\n\n\ndocker/harvester/.env\nRemove:\nSVP_JEL_PROXY_PORT=…    # the proxy is no longer published, the harvester reaches it on 3030 over the Docker network",
+    "crumbs": [
+      "Docker Compose",
+      "Upgrading between releases"
+    ]
+  },
+  {
+    "objectID": "dev/upgrading.html#redeploy",
+    "href": "dev/upgrading.html#redeploy",
+    "title": "Upgrading between releases",
+    "section": "3. Redeploy",
+    "text": "3. Redeploy\nFrom docker/, with your usual -f files and --profile options:\ndocker compose -f docker-compose.yaml -f docker-compose.prod.yaml \\\n  --profile … pull --include-deps\n\ndocker compose -f docker-compose.yaml -f docker-compose.prod.yaml \\\n  --profile … up -d\nsvp-jel-proxy is recreated for its new image, and every container with a published port for its new port binding. Then check that only the intended ports listen outside loopback (127.0.0.1:…-&gt;… everywhere else):\ndocker ps --format '{{.Names}}\\t{{.Ports}}'\nFrom the other hosts (reverse proxy, other VM), check that the ports they need still answer.",
+    "crumbs": [
+      "Docker Compose",
+      "Upgrading between releases"
+    ]
+  },
+  {
+    "objectID": "dev/upgrading.html#component-versions-1",
+    "href": "dev/upgrading.html#component-versions-1",
+    "title": "Upgrading between releases",
+    "section": "Component versions",
+    "text": "Component versions\n\n\n\n\n\n\n\n\nComponent\n1.6\n1.7\n\n\n\n\ncrisalid-ikg\n1.6\n1.7\n\n\ncrisalid-apollo\n1.6\n1.7\n\n\nsovisuplus\n1.6\n1.7\n\n\ncrisalid-agents-chat-api\n1.6\n1.7\n\n\ncrisalid-agents-batch (chat API image)\nnot deployed\n1.7\n\n\ncrisalid-agents-owui (OpenWebUI pipelines)\n1.6\nremoved\n\n\ncrisalid-neo4j-mcp-toolbox\n1.0\n1.1\n\n\nOpenWebUI\n0.9.5\n0.13.0\n\n\nOpenSearch for the Horizon Europe topic index\nnot deployed\n2.19.3\n\n\nCDB DAGs (CDB_DAGS_REF)\nv1.1.0\nv1.2.0\n\n\nsvp-harvester, crisalid-vocab-search\n1.6\nunchanged\n\n\ncrisalid-org-registry, crisalid-taxi, svp-jel-proxy, crisalid-maintenance\n1.0\nunchanged",
+    "crumbs": [
+      "Docker Compose",
+      "Upgrading between releases"
+    ]
+  },
+  {
+    "objectID": "dev/upgrading.html#what-changes-1",
+    "href": "dev/upgrading.html#what-changes-1",
+    "title": "Upgrading between releases",
+    "section": "What changes",
+    "text": "What changes\nEnd-to-end authentication of the AI stack. This is the breaking change of the release.\n\nThe chat clients (the SoVisu+ assistant and OpenWebUI) no longer call the agents with a shared API key: they forward the Keycloak access token of the signed-in user.\nThe chat API no longer queries the MCP toolbox with a service account. It validates the user’s token (issuer, audience crisalid-agents, expiry), exchanges it for a token of audience crisalid-graph-mcp and queries the toolbox under the identity of the person, which the toolbox injects into the Cypher queries.\nThere is no “internal” Keycloak host any more: every container uses the public Keycloak URL, which is the single issuer (iss) of the stack.\nThe OpenWebUI pipelines server (crisalid-agents-owui, port 9099) is gone. A single service, crisalid-agents-chat-api (port 9100), serves every client: the NDJSON API used by SoVisu+ and an OpenAI-compatible API (chat completions) for OpenWebUI, which now sees the agents as models behind an OAuth connection instead of a pipeline behind an API key.\n\nSee Crisalid AI → Security and Keycloak → Clients & scopes.\nNew optional features, each behind its own profile:\n\nHorizon Europe topics: the topic index (horizon_europe_index profile), the Horizon topic finder agent and the Topic-to-Researcher Match batch (crisalid-agents-batch service);\nSorboBot, the research expertise agent, which relies on crisalid-taxi;\na direct sign-in route for SoVisu+ (SVP_KEYCLOAK_IDP_HINT) and a switch for its assistant (SVP_CHAT_ENABLED).",
+    "crumbs": [
+      "Docker Compose",
+      "Upgrading between releases"
+    ]
+  },
+  {
+    "objectID": "dev/upgrading.html#check-out-the-release-1",
+    "href": "dev/upgrading.html#check-out-the-release-1",
+    "title": "Upgrading between releases",
+    "section": "1. Check out the release",
+    "text": "1. Check out the release\ngit fetch --tags origin\ngit switch -c prod/1.7 v1.7.0\nDo the next two steps (environment files, Keycloak) before restarting the stack.",
+    "crumbs": [
+      "Docker Compose",
+      "Upgrading between releases"
+    ]
+  },
+  {
+    "objectID": "dev/upgrading.html#environment-files-1",
+    "href": "dev/upgrading.html#environment-files-1",
     "title": "Upgrading between releases",
     "section": "2. Environment files",
     "text": "2. Environment files\n\ndocker/.env (shared)\nRemove:\nKEYCLOAK_INTERNAL_HOST=…                 # no internal Keycloak host any more\nSOVISUPLUS_KEYCLOAK_CLIENT_ID=…          # moved to sovisuplus/.env\nSOVISUPLUS_KEYCLOAK_CLIENT_SECRET=…      # moved to sovisuplus/.env\nCRISALID_AGENTS_PIPELINES_API_KEY=…      # no API key any more\nSOVISUPLUS_CHAT_API_KEY=…                # no API key any more\nAdd:\n# OpenWebUI public URL (OAuth callback ${OPENWEBUI_URL}/oauth/oidc/callback, web origin)\nOPENWEBUI_URL=https://&lt;openwebui public host&gt;\n\n# Only when TLS ends at a reverse proxy in front of Keycloak: lets the containers reach the proxy\nKEYCLOAK_NETWORK_ALIAS=keycloak.internal\n\n# Only when KEYCLOAK_PORT is 443 or 80: Keycloak omits the default port in the iss claim\nKEYCLOAK_ISSUER=https://&lt;keycloak public host&gt;/realms/&lt;realm&gt;\nChange:\n# Which ref (tag/branch) to deploy for DAGs repo in prod\nCDB_DAGS_REF=v1.2.0\n\n\n\n\n\n\nDo not skip CDB_DAGS_REF\n\n\n\nThe .env of an existing deployment still holds the previous tag, and checking out the new release does not change it. If it is left as is, configure_cdb.sh prod clones the old tag again and Airflow keeps running the previous version of the DAGs code.\n\n\nKEYCLOAK_SCHEME, KEYCLOAK_HOST, KEYCLOAK_PORT and KEYCLOAK_REALM stay and must describe the public URL of Keycloak. Leave KEYCLOAK_NETWORK_ALIAS unset when Keycloak itself answers on KEYCLOAK_PORT (local HTTP, or local TLS with mkcert). The reasons behind both settings are explained in Keycloak issuer inside the stack.\n\n\ndocker/sovisuplus/.env\nAdd, with the values taken from the former docker/.env:\nSOVISUPLUS_KEYCLOAK_CLIENT_ID=sovisuplus\nSOVISUPLUS_KEYCLOAK_CLIENT_SECRET=&lt;secret of the sovisuplus client&gt;\n\n# Help button: 'url' opens SVP_HELP_URL, 'mail' mails SVP_MAINTENANCE_MAIL_ADDRESS. Unset = button hidden.\nSVP_HELP_LINK_TYPE=url\nFIELD_ENC_PRIMARY_KID and FIELD_ENC_KEYS_JSON already existed; they are now also used to encrypt the Keycloak tokens of the sessions in the database, so make sure they hold real keys (openssl rand -base64 32).\nOptional: SVP_KEYCLOAK_IDP_HINT (direct sign-in route /transient-sso) and SVP_CHAT_ENABLED=false (hides the assistant; the neo4j-mcp and crisalid-agents-chat-api profiles can then be left out).\n\n\ndocker/openwebui/.env\nRemove:\nOPENWEBUI_OAUTH_CLIENT_SECRET=…      # replaced by OPENWEBUI_KEYCLOAK_CLIENT_SECRET\nOPENWEBUI_OAUTH_CLIENT_ID=…          # now optional, defaults to open-webui (the client to create in Keycloak)\nOPENWEBUI_OPENID_PROVIDER_URL=…      # now optional, defaults to the public Keycloak issuer of docker/.env\nOPENWEBUI_OPENID_REDIRECT_URI=…      # now optional, defaults to ${OPENWEBUI_URL}/oauth/oidc/callback\nAdd:\nOPENWEBUI_KEYCLOAK_CLIENT_SECRET=&lt;secret of the open-webui client&gt;\n# OpenWebUI &gt;= 0.13: key encrypting the OAuth tokens kept in the server-side sessions\nOPENWEBUI_OAUTH_SESSION_TOKEN_ENCRYPTION_KEY=&lt;openssl rand -hex 32&gt;\nOPENWEBUI_ENABLE_OAUTH_SIGNUP=true   # if accounts are created at the first SSO login\n\n\ndocker/crisalid-agents/.env\nAdd or update:\n# Agents loaded by the single chat API service\nCRISALID_AGENTS_AGENTS=generic_agent,project_topic_matching,sorbobot\n\n# New, mandatory outside local development: agents each Keycloak client (azp claim) may call\nAGENT_ALLOW_LIST=sovisuplus:generic_agent,project_topic_matching;open-webui:generic_agent,project_topic_matching,sorbobot\n\nCRISALID_AGENTS_KEYCLOAK_CLIENT_ID=crisalid-agents\nCRISALID_AGENTS_KEYCLOAK_CLIENT_SECRET=&lt;secret of the crisalid-agents client&gt;\nCRISALID_AGENTS_KEYCLOAK_SSL_VERIFY=true\nA client absent from AGENT_ALLOW_LIST may call no agent: OpenWebUI then shows an empty model list and SoVisu+ receives 403 agent_not_allowed. Only list in CRISALID_AGENTS_AGENTS the agents whose prerequisites are deployed: project_topic_matching needs the Horizon Europe topic index, sorbobot needs crisalid-taxi.\nOptional, leave them commented out unless needed: CHAT_API_AUDIENCE (crisalid-agents), MIN_TOKEN_TTL_SECONDS (120) and MCP_AUDIENCE (crisalid-graph-mcp, must be identical on the neo4j-mcp side). The other new variables (HORIZON_*, TRM_*, SORBOBOT_*, CRISALID_TAXI_URL) have working defaults; see .env.sample.\n\n\ndocker/horizon-europe-index/.env (new)\nThe file must exist even if the profile is never started, because the main compose file includes it:\ncp docker/horizon-europe-index/.env.sample docker/horizon-europe-index/.env\n\n\ndocker/neo4j-mcp/.env\nNothing to add. The toolbox reads KEYCLOAK_* from the shared .env, requires the audience crisalid-graph-mcp and validates the tokens against the JWKS of the public issuer.",
@@ -1505,8 +1560,8 @@
     ]
   },
   {
-    "objectID": "dev/upgrading.html#redeploy",
-    "href": "dev/upgrading.html#redeploy",
+    "objectID": "dev/upgrading.html#redeploy-1",
+    "href": "dev/upgrading.html#redeploy-1",
     "title": "Upgrading between releases",
     "section": "4. Redeploy",
     "text": "4. Redeploy\nFrom docker/, with your usual -f files and --profile options. The crisalid-agents-owui profile no longer exists: remove it from your commands.\n# DAGs of the directory bridge: check that it prints \"Using DAGs repo ref: v1.2.0\"\n./configure_cdb.sh prod\n\ndocker compose -f docker-compose.yaml -f docker-compose.prod.yaml \\\n  --profile … pull --include-deps\n\n# --remove-orphans deletes the former crisalid-agents-owui container\ndocker compose -f docker-compose.yaml -f docker-compose.prod.yaml \\\n  --profile … up -d --remove-orphans\nkeycloak, neo4j-mcp, crisalid-agents-chat-api, sovisuplus and openwebui are recreated because their image or configuration changed. Check that Keycloak was: the network alias only takes effect on a new container.\nFrom the SoVisu+ container (or any other), the public Keycloak hostname must resolve to the reverse proxy, not to a Docker address, and the public OIDC endpoint must answer:\ndocker compose exec sovisuplus sh -c '\n  getent hosts &lt;keycloak public host&gt;\n  wget -qO- https://&lt;keycloak public host&gt;/realms/&lt;realm&gt;/.well-known/openid-configuration | head -c 200'",
