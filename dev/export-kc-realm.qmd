@@ -10,12 +10,18 @@ format:
 
 > To update the Keycloak configuration template in this repository, you need to export the current realm from your running Keycloak instance. This guide walks you through exporting the `crisalid-inst` realm.
 
+::: {.callout-warning}
+A raw export contains the realm's private keys and the client secrets of the exported instance. **Never commit it, and never copy it into the template by hand**: always go through the sanitizing step [D](#sanitize-export). Publishing the keys of an instance would let anyone forge tokens for it.
+:::
+
 ---
 
 ## 1. Prerequisites
 
 * The Keycloak service must be running and accessible via Docker Compose.
 * The realm you wish to export must be named **`crisalid-inst`**.
+* `jq` is installed on the host.
+* `docker/.env` holds the `SOVISUPLUS_URL` and `OPENWEBUI_URL` of the exported instance: the sanitizing script turns them back into placeholders.
 
 ---
 
@@ -51,9 +57,25 @@ Exit the container, and run the following command on your host machine to copy t
 From docker/keycloak directory, run:
 
 ```bash
-mkdir -p realm-export # or whatever folder you want to use
+mkdir -p realm-export # ignored by git: keep the raw export there
 docker cp keycloak:/opt/keycloak/data/export/crisalid-inst-realm.json ./realm-export/
 ```
 
-> **Result:**
-You now have the exported realm file at `docker/keycloak/realm-export/crisalid-inst-realm.json`. You can use this file to update your configuration template located at `docker/keycloak/config/crisalid-inst.json.template`.
+You now have the raw exported realm at `docker/keycloak/realm-export/crisalid-inst-realm.json`.
+
+### D. Sanitize the Export into the Template {#sanitize-export}
+
+From the `docker` directory, run:
+
+```bash
+./keycloak/sanitize_realm_export.sh keycloak/realm-export/crisalid-inst-realm.json
+```
+
+The script writes `docker/keycloak/config/crisalid-inst.json.template` (pass a second argument to write elsewhere). It:
+
+* removes the realm keys (`components."org.keycloak.keys.KeyProvider"`), so that each instance generates its own keys on import;
+* puts back the placeholders substituted by `configure_keycloak.sh`: `${KEYCLOAK_REALM}`, `${SOVISUPLUS_URL}`, `${OPENWEBUI_URL}`, the client secrets of `sovisuplus`, `crisalid-agents` and `open-webui`, and the ORCID client id and secret;
+* **refuses to write** the template if a private key or a `secret` / `clientSecret` that is not a placeholder is left, for instance the secret of a new confidential client. Give it a placeholder in the script and in `configure_keycloak.sh`, then run the script again;
+* warns when a placeholder of the current template is missing from the result, or when the realm name or a URL of the exported instance is still present.
+
+The template is written in `jq` formatting, which differs from Keycloak's: the first update after this change shows a large diff. Review it with `git diff --word-diff` or by comparing `jq -S .` outputs, then delete the raw export.

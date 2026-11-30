@@ -672,6 +672,118 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="security-note" class="level2">
 <h2 class="anchored" data-anchor-id="security-note">⚠️ Security note</h2>
 <p>This stack can be deployed in production <strong>only if the host is properly secured</strong> (firewall enabled, restricted exposed ports, strong credentials, TLS/reverse proxy when needed). Running it on an open host can lead to <strong>data leaks</strong> or <strong>insecure access</strong> to internal institutional directories (especially if LDAP is enabled).</p>
+<p>Published ports listen on <code>127.0.0.1</code> by default, so they are reachable only from the host itself (reverse proxy on the same host, SSH tunnel). Two defaults in <code>docker/.env</code> change this for the whole stack:</p>
+<ul>
+<li><code>DEFAULT_BIND_ADDR</code>: ports served through a reverse proxy (SoVisu+, Keycloak, harvester UI, OpenWebUI).</li>
+<li><code>DEFAULT_ADMIN_BIND_ADDR</code>: databases, admin consoles and internal APIs (SoVisu+ PostgreSQL, Neo4j, RabbitMQ, Airflow, Flower, OpenSearch Dashboards, Apollo, cvs-api). Keep it on loopback and use an SSH tunnel.</li>
+</ul>
+<p>Each project can override its default in its own <code>.env</code> file:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Project <code>.env</code></th>
+<th>Ports</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>KC_BIND_ADDR</code></td>
+<td><code>keycloak/.env</code></td>
+<td>8080, 8443 (<code>keycloak-tls</code>)</td>
+<td><code>DEFAULT_BIND_ADDR</code></td>
+</tr>
+<tr class="even">
+<td><code>SVP_BIND_ADDR</code></td>
+<td><code>sovisuplus/.env</code></td>
+<td>3000, 3001, maintenance page</td>
+<td><code>DEFAULT_BIND_ADDR</code></td>
+</tr>
+<tr class="odd">
+<td><code>HARVESTER_BIND_ADDR</code></td>
+<td><code>harvester/.env</code></td>
+<td>harvester UI</td>
+<td><code>DEFAULT_BIND_ADDR</code></td>
+</tr>
+<tr class="even">
+<td><code>OWUI_BIND_ADDR</code></td>
+<td><code>openwebui/.env</code></td>
+<td>OpenWebUI</td>
+<td><code>DEFAULT_BIND_ADDR</code></td>
+</tr>
+<tr class="odd">
+<td><code>SVP_DB_BIND_ADDR</code></td>
+<td><code>sovisuplus/.env</code></td>
+<td>5432</td>
+<td><code>DEFAULT_ADMIN_BIND_ADDR</code></td>
+</tr>
+<tr class="even">
+<td><code>NEO4J_BIND_ADDR</code></td>
+<td><code>neo4j/.env</code></td>
+<td>7474 (and 7687 unless <code>NEO4J_BOLT_BIND_ADDR</code> is set)</td>
+<td><code>DEFAULT_ADMIN_BIND_ADDR</code></td>
+</tr>
+<tr class="odd">
+<td><code>NEO4J_BOLT_BIND_ADDR</code></td>
+<td><code>neo4j/.env</code></td>
+<td>7687</td>
+<td><code>NEO4J_BIND_ADDR</code></td>
+</tr>
+<tr class="even">
+<td><code>CRISALID_BUS_BIND_ADDR</code></td>
+<td><code>crisalid-bus/.env</code></td>
+<td>15672</td>
+<td><code>DEFAULT_ADMIN_BIND_ADDR</code></td>
+</tr>
+<tr class="odd">
+<td><code>CRISALID_BUS_AMQP_BIND_ADDR</code></td>
+<td><code>crisalid-bus/.env</code></td>
+<td>5672 (line commented out by default)</td>
+<td><code>DEFAULT_ADMIN_BIND_ADDR</code></td>
+</tr>
+<tr class="even">
+<td><code>AIRFLOW_BIND_ADDR</code></td>
+<td><code>cdb/.env</code></td>
+<td>Airflow API, Flower 5555</td>
+<td><code>DEFAULT_ADMIN_BIND_ADDR</code></td>
+</tr>
+<tr class="odd">
+<td><code>APOLLO_BIND_ADDR</code></td>
+<td><code>apollo/.env</code></td>
+<td>Apollo API</td>
+<td><code>DEFAULT_ADMIN_BIND_ADDR</code></td>
+</tr>
+<tr class="even">
+<td><code>CVS_BIND_ADDR</code></td>
+<td><code>cvs/.env</code></td>
+<td>cvs-api</td>
+<td><code>DEFAULT_ADMIN_BIND_ADDR</code></td>
+</tr>
+<tr class="odd">
+<td><code>TAXI_BIND_ADDR</code></td>
+<td><code>crisalid-taxi/.env</code></td>
+<td>taxi API (line commented out by default)</td>
+<td><code>DEFAULT_ADMIN_BIND_ADDR</code></td>
+</tr>
+<tr class="even">
+<td><code>NEO4J_MCP_BIND_ADDR</code></td>
+<td><code>neo4j-mcp/.env</code></td>
+<td>MCP toolbox 5000 (line commented out by default)</td>
+<td><code>DEFAULT_ADMIN_BIND_ADDR</code></td>
+</tr>
+</tbody>
+</table>
+<p>For example, when the institutional reverse proxy reaches Keycloak directly on port 8080 while a local nginx serves SoVisu+ through <code>127.0.0.1</code>, set <code>KC_BIND_ADDR=0.0.0.0</code> in <code>keycloak/.env</code> and leave the defaults alone.</p>
+<p>When the deployment is split across several VMs, services on one VM reach RabbitMQ (AMQP 5672) or Neo4j (Bolt 7687) on the other, or call the taxi API or the MCP toolbox. Publish only these ports on the private IP, not on <code>0.0.0.0</code>: uncomment the AMQP line in <code>crisalid-bus.yaml</code> and set <code>CRISALID_BUS_AMQP_BIND_ADDR</code>, set <code>NEO4J_BOLT_BIND_ADDR</code>, uncomment the port lines in <code>crisalid-taxi.yaml</code> and <code>neo4j-mcp.yaml</code> and set <code>TAXI_BIND_ADDR</code> and <code>NEO4J_MCP_BIND_ADDR</code>, and leave the consoles on loopback.</p>
+<p>Set these project variables in the project’s <code>.env</code> only: a value in <code>docker/.env</code> always takes precedence over the project’s <code>.env</code>.</p>
+<p>A host firewall such as ufw does <strong>not</strong> protect ports published by Docker: Docker inserts its own iptables rules ahead of the firewall’s. Filter these ports upstream, or keep them on loopback.</p>
 </section>
 <section id="environment-specific-compose-files-dev-prod" class="level2">
 <h2 class="anchored" data-anchor-id="environment-specific-compose-files-dev-prod">🌍 Environment-specific Compose files (DEV / PROD)</h2>
@@ -1175,12 +1287,10 @@ KEYCLOAK_DB_PASSWORD=keycloak</code></pre>
 <section id="communication-with-host-machine" class="level2">
 <h2 class="anchored" data-anchor-id="communication-with-host-machine">🔌 Communication with Host Machine</h2>
 <p>If you want to connect external tools (on your host) to the containers, open the necessary ports.</p>
-<p>For example, to expose RabbitMQ’s AMQP port on the host machine, edit <code>docker/crisalid-bus/crisalid-bus.yaml</code> and uncomment the 2nd <code>ports</code> line:</p>
+<p>For example, to expose RabbitMQ’s AMQP port on the host machine, edit <code>docker/crisalid-bus/crisalid-bus.yaml</code> and uncomment the AMQP <code>ports</code> line. It listens on <code>127.0.0.1</code> unless <code>CRISALID_BUS_AMQP_BIND_ADDR</code> is set (see the <a href="#security-note">Security note</a>):</p>
 <div class="sourceCode" id="cb34"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ports</span><span class="kw">:</span></span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">"${CRISALID_BUS_HTTP_PORT}:15672"</span></span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="co">#  - "${CRISALID_BUS_AMQP_PORT}:5672"</span></span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="fu">expose</span><span class="kw">:</span></span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">"${CRISALID_BUS_AMQP_PORT}"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">"${CRISALID_BUS_BIND_ADDR:-${DEFAULT_ADMIN_BIND_ADDR:-127.0.0.1}}:${CRISALID_BUS_HTTP_PORT}:15672"</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">"${CRISALID_BUS_AMQP_BIND_ADDR:-${DEFAULT_ADMIN_BIND_ADDR:-127.0.0.1}}:${CRISALID_BUS_AMQP_PORT}:5672"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <hr>
 </section>
 <section id="resetting-containers" class="level2">
