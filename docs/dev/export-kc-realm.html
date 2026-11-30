@@ -607,6 +607,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#a.-access-the-keycloak-container" id="toc-a.-access-the-keycloak-container" class="nav-link" data-scroll-target="#a.-access-the-keycloak-container">A. Access the Keycloak Container</a></li>
   <li><a href="#b.-run-the-export-command" id="toc-b.-run-the-export-command" class="nav-link" data-scroll-target="#b.-run-the-export-command">B. Run the Export Command</a></li>
   <li><a href="#c.-copy-the-file-to-the-host" id="toc-c.-copy-the-file-to-the-host" class="nav-link" data-scroll-target="#c.-copy-the-file-to-the-host">C. Copy the File to the Host</a></li>
+  <li><a href="#sanitize-export" id="toc-sanitize-export" class="nav-link" data-scroll-target="#sanitize-export">D. Sanitize the Export into the Template</a></li>
   </ul></li>
   </ul></li>
   </ul>
@@ -643,12 +644,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <blockquote class="blockquote">
 <p>To update the Keycloak configuration template in this repository, you need to export the current realm from your running Keycloak instance. This guide walks you through exporting the <code>crisalid-inst</code> realm.</p>
 </blockquote>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A raw export contains the realm’s private keys and the client secrets of the exported instance. <strong>Never commit it, and never copy it into the template by hand</strong>: always go through the sanitizing step <a href="#sanitize-export">D</a>. Publishing the keys of an instance would let anyone forge tokens for it.</p>
+</div>
+</div>
 <hr>
 <section id="prerequisites" class="level2">
 <h2 class="anchored" data-anchor-id="prerequisites">1. Prerequisites</h2>
 <ul>
 <li>The Keycloak service must be running and accessible via Docker Compose.</li>
 <li>The realm you wish to export must be named <strong><code>crisalid-inst</code></strong>.</li>
+<li><code>jq</code> is installed on the host.</li>
+<li><code>docker/.env</code> holds the <code>SOVISUPLUS_URL</code> and <code>OPENWEBUI_URL</code> of the exported instance: the sanitizing script turns them back into placeholders.</li>
 </ul>
 <hr>
 </section>
@@ -673,11 +689,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 class="anchored" data-anchor-id="c.-copy-the-file-to-the-host">C. Copy the File to the Host</h3>
 <p>Exit the container, and run the following command on your host machine to copy the file into your local configuration directory:</p>
 <p>From docker/keycloak directory, run:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> realm-export <span class="co"># or whatever folder you want to use</span></span>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> realm-export <span class="co"># ignored by git: keep the raw export there</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> cp keycloak:/opt/keycloak/data/export/crisalid-inst-realm.json ./realm-export/</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<blockquote class="blockquote">
-<p><strong>Result:</strong> You now have the exported realm file at <code>docker/keycloak/realm-export/crisalid-inst-realm.json</code>. You can use this file to update your configuration template located at <code>docker/keycloak/config/crisalid-inst.json.template</code>.</p>
-</blockquote>
+<p>You now have the raw exported realm at <code>docker/keycloak/realm-export/crisalid-inst-realm.json</code>.</p>
+</section>
+<section id="sanitize-export" class="level3">
+<h3 class="anchored" data-anchor-id="sanitize-export">D. Sanitize the Export into the Template</h3>
+<p>From the <code>docker</code> directory, run:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./keycloak/sanitize_realm_export.sh</span> keycloak/realm-export/crisalid-inst-realm.json</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The script writes <code>docker/keycloak/config/crisalid-inst.json.template</code> (pass a second argument to write elsewhere). It:</p>
+<ul>
+<li>removes the realm keys (<code>components."org.keycloak.keys.KeyProvider"</code>), so that each instance generates its own keys on import;</li>
+<li>puts back the placeholders substituted by <code>configure_keycloak.sh</code>: <code>${KEYCLOAK_REALM}</code>, <code>${SOVISUPLUS_URL}</code>, <code>${OPENWEBUI_URL}</code>, the client secrets of <code>sovisuplus</code>, <code>crisalid-agents</code> and <code>open-webui</code>, and the ORCID client id and secret;</li>
+<li><strong>refuses to write</strong> the template if a private key or a <code>secret</code> / <code>clientSecret</code> that is not a placeholder is left, for instance the secret of a new confidential client. Give it a placeholder in the script and in <code>configure_keycloak.sh</code>, then run the script again;</li>
+<li>warns when a placeholder of the current template is missing from the result, or when the realm name or a URL of the exported instance is still present.</li>
+</ul>
+<p>The template is written in <code>jq</code> formatting, which differs from Keycloak’s: the first update after this change shows a large diff. Review it with <code>git diff --word-diff</code> or by comparing <code>jq -S .</code> outputs, then delete the raw export.</p>
 
 
 </section>
