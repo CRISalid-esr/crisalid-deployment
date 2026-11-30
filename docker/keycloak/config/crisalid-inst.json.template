@@ -1636,51 +1636,6 @@
       "config" : {
         "kc.user.profile.config" : [ "{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false}],\"groups\":[{\"name\":\"user-metadata\",\"displayHeader\":\"User metadata\",\"displayDescription\":\"Attributes, which refer to user metadata\"}],\"unmanagedAttributePolicy\":\"ENABLED\"}" ]
       }
-    } ],
-    "org.keycloak.keys.KeyProvider" : [ {
-      "id" : "3573e3b3-08d7-48f9-86c9-44bf2b4f4a14",
-      "name" : "hmac-generated-hs512",
-      "providerId" : "hmac-generated",
-      "subComponents" : { },
-      "config" : {
-        "kid" : [ "cac34593-0982-42aa-bb35-e03b8f071955" ],
-        "secret" : [ "x0kZdjuiJ5FxZnqXAzLL7pSFTPn6BiNXg5s7iH0_ERxKsbI7lUl6raQ1S677tuQUQCrD0uob3NNLAUPrXXIL82dds1t0vlRHsI6AmF179tPDiFTLl0FOiXcKGZO2oj4_aGCwwvsfPIfQ6jm3mGRH5YetQ74W68NBbu7pq0e7kas" ],
-        "priority" : [ "100" ],
-        "algorithm" : [ "HS512" ]
-      }
-    }, {
-      "id" : "452ce224-abbe-4f7d-abbd-ec28430cd33a",
-      "name" : "rsa-enc-generated",
-      "providerId" : "rsa-enc-generated",
-      "subComponents" : { },
-      "config" : {
-        "privateKey" : [ "MIIEogIBAAKCAQEAspRwM/YQcWG26trlDUDquOWkWNq8TiVR4NDDj4l4JR3IiJf8rWIdIpSy1R3SVji98Fn083JpBwbUwUZ/O/AIibjTCRq1OmSMCF2mo/Lc27Ya3ldPxZA8TLw9+ZvIV+aIXDXOc8wILoDp36VJmakGYP1wbZaHIPuVcDKwBeHRtT3YrT2NWnXYMyCD5r2/1zUKoQEXKMlix2p2O60yasW0C/b6cXqxj8fsJr9eiOwMG+wuQExO+SsXAr32Q6+2dnSOeUXxqpu3ppjoEODV/+vZOeViXSLZMLhtPSwCimJECaQWQKpMJPg92KwXqOJCuncqK5zsg4Ac/YqYAYfC+5mtjQIDAQABAoIBAA+Ur+14rJqX4fO/wXhUj6YuMxaljwRqcShiTo25esgSPyrbx+oAw3X+71N01KM9NCVCVALhmpRIXku2sOcz3CrX+2Gx+NntZ+Ja+W0YhXiN/O4lRAqCuSAg1G9wzhwNOxyAfVDRHm2gRceDjlZfzvSraCHHnmacTL+LTJxWxYtAglpmaULBhiZOKCz2xKi0TVoxq0mgnzbau1wN1btRpwiMuvBcfv8QAKJ/qPIHGDczY3I6Udb36GGlQvkf5LAu34CKsg0FtaWE7Slw/e6wmb6UUzqY0/QIYIEaJPgFcFDZEGQ08aioaG1suTaKQj5NVP5XadPuxXstVmcmODFEHikCgYEA+wok5zn3O/JzJZJasdTiIaX3xYq1L1QsOW4i1/VXubWRJ27yKFj/I/PjH7bPBLRMi6pSsAww29bgHfNqnSesIJZFjU8pmfvbeU3RLmHcT0PikZrs1vxVnQVaCMDnZaU1kxNqdVAU42s8agTW8lJV+MtY5bgb6G31oL/Lcjd74GcCgYEAthvDsF86bbLUTDEnnahhgLtTknotPCi/KwnWkCHTO99/L/61Ve0i3+ehzKtAHlBzMYMAsQuFxDC3wxMp4vPT/oXehMiyjlhV+zyP/wZDdCZFWoWtnKAt9at6q1dLwTBYm9VZXVdY9mqyzltFNmoeW+xKd0nMMIimiOtjstZeeesCgYBte8EYbvlaVaTOUAPp5rQwhJeIubPHTmhzK4tasA9wWLVTg1ltK1MqtOTrIekrXg68Iq4pRUfRuObJaS2oGHNDSwZOWKYGGAdh4gRGvDs+/pZDdlOwdyBHeNwJUUgZ1nGFEUSuoRxbCpuwiSfNSwdfmB/PH/pb5gjn8H2j9Hq8JQKBgE1SvqV92b5IZ1IusOaFX1kcsSCJ1fksR/eLRtqOMjXC8Ss82Fwyw1MU9COGN0Rn3nGQcVO7U8H4+Z3P3kIqS8JPryrsWLyOD3wMvAuJ6kxAD8Se7BeL/9fHRt/Hwje2QnlwfnBerTx8E44BPQMczeU0EG5UHGojK6sJX5zI3vafAoGAN0CRmm5eI14iKednZViC1wg3rF9AR8gJ9J2ObL++w+ULA66x0YHfWkerBdFTb11DIjSNz14vzzWZFFQs84OIDnpjHKGjqSO9j/wgnpm8ScEdYmLLxMtpw91e9m74mW6tsHpTFfMPXZ1A30F8PPmXhYSwI1svgyHGlRq8F3UqZkg=" ],
-        "keyUse" : [ "ENC" ],
-        "certificate" : [ "MIICqTCCAZECBgGTlYsBvTANBgkqhkiG9w0BAQsFADAYMRYwFAYDVQQDDA1jcmlzYWxpZC1wMXBzMB4XDTI0MTIwNTA2MzcxNVoXDTM0MTIwNTA2Mzg1NVowGDEWMBQGA1UEAwwNY3Jpc2FsaWQtcDFwczCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALKUcDP2EHFhtura5Q1A6rjlpFjavE4lUeDQw4+JeCUdyIiX/K1iHSKUstUd0lY4vfBZ9PNyaQcG1MFGfzvwCIm40wkatTpkjAhdpqPy3Nu2Gt5XT8WQPEy8PfmbyFfmiFw1znPMCC6A6d+lSZmpBmD9cG2WhyD7lXAysAXh0bU92K09jVp12DMgg+a9v9c1CqEBFyjJYsdqdjutMmrFtAv2+nF6sY/H7Ca/XojsDBvsLkBMTvkrFwK99kOvtnZ0jnlF8aqbt6aY6BDg1f/r2TnlYl0i2TC4bT0sAopiRAmkFkCqTCT4PdisF6jiQrp3Kiuc7IOAHP2KmAGHwvuZrY0CAwEAATANBgkqhkiG9w0BAQsFAAOCAQEAldSr89LiYF1UqpkW1mhGbPAHbWsu5BkWB7diE41T+zXC10B9k5r5UOXb6Z6dJBj2771Mc+7oM6Rv5/Z/6R2aW6GBpbqtWBouT7YJBt/dYoPw4+QRgG0EtndkxeEyss4S2sobOUGwzlvcqjGMnC92VHkACp46t/EeAYt/pWgp4x1sRHVSNj+lk4KLgFu+jO07UT+R6bG/vmGWAnBdZK8GpF5SvbOOmcS/4Smgbvfk0CX9Ux3mEGWMbCX7/8NNqtYnfqbICviBYHymxX/A7Lqb9sifqwYgNvrMuW3N8HSfcDwuexpm+tvlMwW7Gt+qnLP1JwVjdlsO8R7FhN95a+oTFg==" ],
-        "priority" : [ "100" ],
-        "algorithm" : [ "RSA-OAEP" ]
-      }
-    }, {
-      "id" : "82f82fc9-0f53-4cce-a8d5-1c996733873b",
-      "name" : "aes-generated",
-      "providerId" : "aes-generated",
-      "subComponents" : { },
-      "config" : {
-        "kid" : [ "75bb8a8a-a8cf-4017-9a69-fc83c35c7793" ],
-        "secret" : [ "D5QEYf1TJh_h_9t0ktWo3g" ],
-        "priority" : [ "100" ]
-      }
-    }, {
-      "id" : "48fcf002-b51e-4370-99d7-e27dc2bb0f3f",
-      "name" : "rsa-generated",
-      "providerId" : "rsa-generated",
-      "subComponents" : { },
-      "config" : {
-        "privateKey" : [ "MIIEowIBAAKCAQEAwtS7Zd0LbHMOcY+9Wl9/f2JeV92I9/xWp0XO0Zff+aHws7cMQh6ueZMOH+8cFOxZpXsbVCIZ+q1d94+N6NqrqRud+zBCP0i35TRYt7jlTybHKtEEaxfp0H6WnuCE/qsj23pbqE+jMZO86hmIuscSKKkgvW+M9vGbzdgMU9rpde1xBF/feTCin8syeSWaCQU4Kxbs1/woKlB2aY2MJDKKgxp4fcmYy/NpRuD34fgT3/abvvnlYd/vDmQ4Hdclce/SGS/rk7MHB8nrT0ovzFs3MHu3EXKKhUxeB4dintKiQJ+xiBJzQYVka8CALtWIsQaIl6SiSkvriNx73G3NvPaIzwIDAQABAoIBAE92yMAxOfmPq/Jxd/+mN7BTBLu9paHPj+BFvqcJ1NZSUIRcQmmtbeg0LGyl78Qw6hducKUOC56Mm2jfajfxCFa+5t6OvlZlaGvZv92fUhfIby9tdOnhJQJevzwpwtTEJKnd7AhoAt2zrjelFnlnvGZNJQdeuhX2UV/RoKWLAfGQogYIpovN5578A3Jn5P3SJg+tYzWlVaykoBEvbJ2oAF/foumInqxXvh2rUUDd59LMFETIY2Gl3Vhuvf34BXKagstKtcB2LGzEzuaH3kQzZy5N+3pHYJX/lowmqI9oFGUP7+4/pjzIrPIGjHB+vV6Lg/qZBzbLYcp7DG8aOv7vK7ECgYEA780W8nIsQYwtj+pDTxCDcQBzdQpxnNzeKsW8bO90tqml6Vh8P9udRP3JjRxUTtrKhNvEd7PpPSLI7czOTuR1Tx8Vnv9neMgpRLA+l+1ByhyQuUiVTyVzjQRhZ/hOe6xeo42X+AcsZlMDF1mMHvmKyB6/kG5y4jaEewPQz1MH9w0CgYEAz/331tx9YjyNbRgJWsuKV1gd21bHLLfASSu5Fbu8kCOytUCBip3LtS0EMj7Mz6Tr+BQuNKMXUyQXqA1I70ZvVMc2xZr7FD6U1fBx0C9hCBQxsVYjwCPpK08kUzN8vWQJ/rrLMZztWMlZayQO1vscCCDQDx8TDMBqq5GeyxtbyEsCgYBUBpUn1wHS5f+BEiELr0mfav0J4eL1iB8A9dCUi0NmTgOoxCylY5qz9gmNvIN+LgQQkcFCAHSVy36EdONFmZ/RXZ8B25SyKdDsFKWaLrSC0YeUpO5MkV7v5r0K5WL6yudOf+rkKf9Qy32lzObgY6hRfxS40zrGMTwyrp+YRgvgcQKBgCxAFRVyTX6z8UbPgVX+zcztY1TB7pgV8+PdWIBGM8Taw2+KbMUH80n1bNofwEVBCi76ZCYwuIqouBu5z9WQP6lixMVfxqE0+0dU43HuUo98dGINOIftW/Mp4EmPP6+vc+zs4sQIZfqow8xmnH2iaQFVsc41x0DEQy2DSqxdgrZnAoGBAI5L1aT4BMsi7E+ggRKkHqmQBSYjjaUrgsK/CI1k2pXEUh6RLqhrFEsXKPMtNYi4xiG1/SFSaaLZLcJFqi4IKYSvIuBfpj40f4q34lvVU93o7mEJ2EOPUUxiy1k9SCFx2mNt1y6KaDzrpaZDH7N4g3MrL0SpBIrk2jbwtk0vQRGy" ],
-        "keyUse" : [ "SIG" ],
-        "certificate" : [ "MIICqTCCAZECBgGTlYsBJTANBgkqhkiG9w0BAQsFADAYMRYwFAYDVQQDDA1jcmlzYWxpZC1wMXBzMB4XDTI0MTIwNTA2MzcxNVoXDTM0MTIwNTA2Mzg1NVowGDEWMBQGA1UEAwwNY3Jpc2FsaWQtcDFwczCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAMLUu2XdC2xzDnGPvVpff39iXlfdiPf8VqdFztGX3/mh8LO3DEIernmTDh/vHBTsWaV7G1QiGfqtXfePjejaq6kbnfswQj9It+U0WLe45U8mxyrRBGsX6dB+lp7ghP6rI9t6W6hPozGTvOoZiLrHEiipIL1vjPbxm83YDFPa6XXtcQRf33kwop/LMnklmgkFOCsW7Nf8KCpQdmmNjCQyioMaeH3JmMvzaUbg9+H4E9/2m7755WHf7w5kOB3XJXHv0hkv65OzBwfJ609KL8xbNzB7txFyioVMXgeHYp7SokCfsYgSc0GFZGvAgC7ViLEGiJekokpL64jce9xtzbz2iM8CAwEAATANBgkqhkiG9w0BAQsFAAOCAQEAPGo0tnOk+o0RzUMwJQ8QWM8QRVZa1iKfUHrXBN7bO3wMTJBuK3DhAUzWfO1kLxdr+njxxYsQgZzlmbeKQrdTrXe1mu86p1QtMQ4OgaaVVsc2o17HouOGXHIPM50fydH9yWaGh5rzTndsTFAHEC4+Sd/ZL8yZyHhM7eBWQp7BG/wVG1V4IQ0zh9XKzkHRU1d6pbAO4CZkPC7aPaww1hHBZS9L+n+s2O4BTiniaG8+83Lt5YozGEKB0tP3Bl8cx5h90CEFdXrhyr4olpxhmDh+XVJ7tt7q/03ZiKfe94bk/5I1lfSs9p4OrKaPIsFlW8G8YNktnqePZ5CiBEJc764Zyg==" ],
-        "priority" : [ "100" ]
-      }
     } ]
   },
   "internationalizationEnabled" : false,
