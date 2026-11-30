@@ -20,7 +20,7 @@ services:
   # crisalid-bus (message broker)
   # harvester (publication harvester)
   svp-jel-proxy:
-    image: crisalidesr/svp-jel-proxy:1.0
+    image: crisalidesr/svp-jel-proxy:1.1
   harvester-redis:
     image: redis:7
   harvester-worker:
