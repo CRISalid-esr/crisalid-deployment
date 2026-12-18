@@ -24,7 +24,7 @@
 # The following variables are supported:
 #
 # AIRFLOW_IMAGE_NAME           - Docker image name used to run Airflow.
-#                                Default: apache/airflow:3.1.7
+#                                Default: apache/airflow:3.4.1
 # AIRFLOW_UID                  - User ID in Airflow containers
 #                                Default: 50000
 # AIRFLOW_PROJ_DIR             - Base path to which all the files will be volumed.
@@ -52,14 +52,14 @@ x-airflow-common:
   # Comment the image line, place your Dockerfile in the directory where you placed the docker-compose.yaml
   # and uncomment the "build" line below, Then run `docker-compose build` to build the images.
   # Overriden by environment specific YAML configurations (e.g. docker-compose.dev.yaml)
-  #  image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:3.1.7}
+  #  image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:3.4.1}
   # build: .
   environment:
     &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: CeleryExecutor
     AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
-    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${CDB_POSTGRES_USER}:${CDB_POSTGRES_PASSWORD}@${CDB_POSTGRES_HOST}:${CDB_POSTGRES_PORT}/${CDB_POSTGRES_DB}
-    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://${CDB_POSTGRES_USER}:${CDB_POSTGRES_PASSWORD}@${CDB_POSTGRES_HOST}:${CDB_POSTGRES_PORT}/${CDB_POSTGRES_DB}
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://${CDB_POSTGRES_USER}:${CDB_POSTGRES_PASSWORD}@${CDB_POSTGRES_HOST}:${CDB_POSTGRES_PORT}/${CDB_POSTGRES_DB}
+    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql+psycopg://${CDB_POSTGRES_USER}:${CDB_POSTGRES_PASSWORD}@${CDB_POSTGRES_HOST}:${CDB_POSTGRES_PORT}/${CDB_POSTGRES_DB}
     AIRFLOW__CELERY__BROKER_URL: redis://:@cdb-redis:6379/0
     AIRFLOW__CORE__FERNET_KEY: ''
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
@@ -158,7 +158,7 @@ services:
     ports:
       - "${AIRFLOW_BIND_ADDR:-${DEFAULT_ADMIN_BIND_ADDR:-127.0.0.1}}:${AIRFLOW_API_PORT:-8081}:8080"
     healthcheck:
-      test: [ "CMD", "curl", "--fail", "http://localhost:8080/api/v2/version" ]
+      test: [ "CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health" ]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -178,7 +178,7 @@ services:
     <<: *airflow-common
     command: scheduler
     healthcheck:
-      test: [ "CMD", "curl", "--fail", "http://localhost:8974/health" ]
+      test: ["CMD-SHELL", 'airflow jobs check --job-type SchedulerJob --hostname "$${HOSTNAME}"']
       interval: 30s
       timeout: 10s
       retries: 5
@@ -335,13 +335,13 @@ services:
         echo
         ls -la /opt/airflow/{logs,dags,plugins,config}
         echo
-        echo "Change ownership of files in /opt/airflow to ${AIRFLOW_UID}:0"
+        echo "Change ownership of files in /opt/airflow to ${AIRFLOW_UID:-50000}:0"
         echo
-        chown -R "${AIRFLOW_UID}:0" /opt/airflow/
+        chown -R "${AIRFLOW_UID:-50000}:0" /opt/airflow/
         echo
-        echo "Change ownership of files in shared volumes to ${AIRFLOW_UID}:0"
+        echo "Change ownership of files in shared volumes to ${AIRFLOW_UID:-50000}:0"
         echo
-        chown -v -R "${AIRFLOW_UID}:0" /opt/airflow/{logs,dags,plugins,config}
+        chown -v -R "${AIRFLOW_UID:-50000}:0" /opt/airflow/{logs,dags,plugins,config}
         echo
         echo "Files in shared volumes:"
         echo

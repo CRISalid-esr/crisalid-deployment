@@ -46,21 +46,21 @@ services:
   cdb-data-versioning-redis:
     image: redis:7.2-bookworm
   airflow-apiserver:
-    image: apache/airflow:3.1.7
+    image: apache/airflow:3.4.1
   airflow-scheduler:
-    image: apache/airflow:3.1.7
+    image: apache/airflow:3.4.1
   airflow-dag-processor:
-    image: apache/airflow:3.1.7
+    image: apache/airflow:3.4.1
   airflow-worker:
-    image: apache/airflow:3.1.7
+    image: apache/airflow:3.4.1
   airflow-triggerer:
-    image: apache/airflow:3.1.7
+    image: apache/airflow:3.4.1
   airflow-init:
-    image: apache/airflow:3.1.7
+    image: apache/airflow:3.4.1
   airflow-cli:
-    image: apache/airflow:3.1.7
+    image: apache/airflow:3.4.1
   flower:
-    image: apache/airflow:3.1.7
+    image: apache/airflow:3.4.1
   # Sovisuplus (scientific output and researcher identifiers)
   svp-db:
     image: postgres:16
