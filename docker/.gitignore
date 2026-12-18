@@ -7,6 +7,7 @@ harvester/*/
 cdb/dags/*
 cdb/logs/*
 cdb/data/*
+cdb/.secrets
 keycloak/config/crisalid-inst.json
 # Raw realm exports hold the realm keys and secrets: only the sanitized template is versioned
 keycloak/realm-export/

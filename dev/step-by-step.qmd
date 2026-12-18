@@ -347,19 +347,11 @@ one from the [CDB releases](https://github.com/CRISalid-esr/crisalid-directory-b
 CDB_DAGS_REF=v1.2.0
 ```
 
-Set the Airflow secrets shared by all Airflow containers. `configure_cdb.sh` refuses to run without them:
+On its first run, `configure_cdb.sh` generates the Airflow secrets shared by all Airflow containers (Fernet key, JWT
+secret, API secret key) into `cdb/.secrets`, then reuses them on every run.
 
-```env
-# openssl rand -base64 32 | tr '+/' '-_'
-AIRFLOW_FERNET_KEY=<fernet key>
-# openssl rand -hex 32
-AIRFLOW_JWT_SECRET=<secret>
-# openssl rand -hex 32
-AIRFLOW_API_SECRET_KEY=<secret>
-```
-
-> `AIRFLOW_FERNET_KEY` encrypts the connections and variables stored in the Airflow database: keep it for the
-> lifetime of the deployment, values encrypted with one key cannot be read with another.
+> Keep `cdb/.secrets` and include it in your backups: its Fernet key encrypts the connections and variables stored in
+> the Airflow database, and values encrypted with one key cannot be read with another.
 
 ### Add data files
 
