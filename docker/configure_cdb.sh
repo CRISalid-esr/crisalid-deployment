@@ -105,7 +105,8 @@ clone_dags() {
   local target="$1"
   git clone --depth 1 --branch "$REPO_REF" "$REPO_URL" "$target"
   echo "DAGs commit: $(git -C "$target" log -1 --format='%h %s')"
-  rm -rf "$target/.github" "$target/.git" "$target/.gitignore" "$target/tests" "$target/test_utils"
+  rm -rf "$target/.github" "$target/.git" "$target/.gitignore" "$target/tests" "$target/test_utils" \
+    "$target/CLAUDE.md"
 }
 
 # ------------------------------------------------------------------------------
