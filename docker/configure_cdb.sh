@@ -153,6 +153,16 @@ else
   exit 1
 fi
 
+# Airflow secrets: see docker/.env.sample for how to generate them
+: "${AIRFLOW_FERNET_KEY:?Missing AIRFLOW_FERNET_KEY in $SHARED_ENV_FILE}"
+: "${AIRFLOW_JWT_SECRET:?Missing AIRFLOW_JWT_SECRET in $SHARED_ENV_FILE}"
+: "${AIRFLOW_API_SECRET_KEY:?Missing AIRFLOW_API_SECRET_KEY in $SHARED_ENV_FILE}"
+if [[ ! "$AIRFLOW_FERNET_KEY" =~ ^[A-Za-z0-9_-]{43}=$ ]]; then
+  echo "AIRFLOW_FERNET_KEY is not a valid Fernet key (32 url-safe base64-encoded bytes)."
+  echo "Generate one with: openssl rand -base64 32 | tr '+/' '-_'"
+  exit 1
+fi
+
 # ------------------------------------------------------------------------------
 # 2. Prepare Airflow directory structure
 # ------------------------------------------------------------------------------
