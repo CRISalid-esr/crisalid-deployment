@@ -10,6 +10,101 @@ format:
 > the next. One section per release, newest first. A fresh installation does not need this page: follow
 > [Docker Compose - Step by Step](step-by-step.qmd).
 
+# 1.7.2 → 1.7.3
+
+## Component versions
+
+| Component | 1.7.2 | 1.7.3 |
+|---|---|---|
+| SoVisu+ (`crisalidesr/sovisuplus:1.7`) | 1.7.0 | 1.7.1 |
+| IKG (`crisalidesr/crisalid-ikg:1.7`) | 1.7.0 | 1.7.1 |
+| Apollo (`crisalidesr/crisalid-apollo:1.7`) | 1.7.1 | 1.7.2 |
+| Harvester (`crisalidesr/svp-harvester:1.6`) | 1.6.1 | 1.6.2 |
+| Airflow (`apache/airflow`) | 3.1.7 | 3.4.1 |
+| CDB DAGs (`CDB_DAGS_REF`) | v1.2.0 | v1.3.0 |
+| Other components | | unchanged |
+
+The CRISalid images keep their minor tags (`1.7`, `1.6`), which now point to the new patch releases: a `pull` is
+enough to get them.
+
+## What changes
+
+**Airflow 3.4.1 and CDB 1.3.** The directory bridge runs on Airflow 3.4.1, and its DAGs move to v1.3.0. The Airflow
+database schema is migrated by `airflow-init`, which `configure_cdb.sh` runs. The DAGs now read their Redis connection
+from the `AIRFLOW_CONN_DATA_VERSIONING_REDIS` variable that `configure_cdb.sh` already writes from the DAGs template:
+there is nothing to set by hand.
+
+**Airflow secrets are generated per deployment.** On its first run, `configure_cdb.sh` generates the Fernet key, the
+JWT secret and the API secret key shared by all Airflow containers into `docker/cdb/.secrets`, then reuses them on
+every run. The Fernet key encrypts the connections and variables stored in the Airflow database: keep this file and
+include it in your backups.
+
+**Database migrations at startup.** SoVisu+ (Prisma) and the harvester (Alembic) apply their schema migrations when
+their containers start: new columns for profile validation and structure website URLs in SoVisu+, a
+`force_recompute` flag on harvester retrievals. Nothing to run by hand.
+
+**SoVisu+ environment.** SoVisu+ 1.7.1 renamed `PUBLICATION_LIST_ROLES_FILTER` to
+`NEXT_PUBLIC_PUBLICATION_LIST_ROLES_FILTER` internally. The container still reads `PUBLICATION_LIST_ROLES_FILTER`,
+so `docker/sovisuplus/.env` stays as it is.
+
+## 1. Check out the release
+
+```bash
+git fetch --tags origin
+git switch prod/1.7
+git merge --ff-only v1.7.3
+```
+
+## 2. Environment files
+
+### `docker/.env` (shared)
+
+Change:
+
+```env
+CDB_DAGS_REF=v1.3.0
+```
+
+The `.env` of an existing deployment still holds `v1.2.0`: if it is left as is, Airflow 3.4.1 runs the previous
+version of the DAGs.
+
+### `docker/cdb/.env`
+
+Nothing to edit: `configure_cdb.sh` regenerates it from `cdb/.env.sample`, now with the Airflow secrets and
+`deepdiff==8.6.1` in `ADDITIONAL_LIBRARIES`. If you install the libraries from a local folder (`/opt/vendor`),
+download `deepdiff==8.6.1` into it first (see [Step by Step](step-by-step.qmd)).
+
+## 3. Redeploy
+
+Before upgrading, check in the Airflow console that no DAG run is in progress, so that the scheduler and workers are
+not stopped in the middle of a load.
+
+From `docker/`, with your usual `-f` files and `--profile` options:
+
+```bash
+# Stop the directory bridge first: configure_cdb.sh replaces the DAGs and cdb/.env
+# before it stops the Airflow containers itself
+docker compose -f docker-compose.yaml -f docker-compose.prod.yaml \
+  --profile cdb stop
+
+# Generates cdb/.secrets on first run, migrates the Airflow database
+# and checks that it prints "Using DAGs repo ref: v1.3.0"
+./configure_cdb.sh prod
+
+docker compose -f docker-compose.yaml -f docker-compose.prod.yaml \
+  --profile … pull --include-deps
+
+docker compose -f docker-compose.yaml -f docker-compose.prod.yaml \
+  --profile … up -d
+```
+
+Then:
+
+- back up `docker/cdb/.secrets` along with the rest of the deployment;
+- check that the Airflow containers are `healthy` (`docker compose … ps`) and that the console lists the DAGs without
+  import errors;
+- in the SoVisu+ and `harvester-worker` logs, check that the migrations were applied without error.
+
 # 1.7.x → 1.7.2
 
 From 1.7.0 or 1.7.1: 1.7.1 only added a JVM option to Keycloak and needs no step of its own.

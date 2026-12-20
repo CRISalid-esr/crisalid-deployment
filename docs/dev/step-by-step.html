@@ -968,7 +968,11 @@ Keep Neo4j, IKG, Apollo and Ofelia on the same server
 <p>Edit the root <code>.env</code> to set LDAP parameters (if applicable), Airflow admin credentials and the version of the DAGs to deploy:</p>
 <div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vim</span> .env</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>The CDB DAGs are cloned from the <a href="https://github.com/CRISalid-esr/crisalid-directory-bridge">crisalid-directory-bridge</a> repository at the git ref given by <code>CDB_DAGS_REF</code>. Keep the tag shipped in <code>.env.sample</code> for the deployment release you checked out, or pick another one from the <a href="https://github.com/CRISalid-esr/crisalid-directory-bridge/releases">CDB releases</a>:</p>
-<pre class="env"><code>CDB_DAGS_REF=v1.2.0</code></pre>
+<pre class="env"><code>CDB_DAGS_REF=v1.3.0</code></pre>
+<p>On its first run, <code>configure_cdb.sh</code> generates the Airflow secrets shared by all Airflow containers (Fernet key, JWT secret, API secret key) into <code>cdb/.secrets</code>, then reuses them on every run.</p>
+<blockquote class="blockquote">
+<p>Keep <code>cdb/.secrets</code> and include it in your backups: its Fernet key encrypts the connections and variables stored in the Airflow database, and values encrypted with one key cannot be read with another.</p>
+</blockquote>
 </section>
 <section id="add-data-files" class="level3">
 <h3 class="anchored" data-anchor-id="add-data-files">Add data files</h3>
@@ -1033,9 +1037,9 @@ Corporate proxy — pip install may fail
 <p>You may encounter other undocumented proxy-related issues not covered here.</p>
 <p><strong>Workaround:</strong> pre-download the wheels on a machine with direct internet access and serve them as a local directory:</p>
 <div class="sourceCode" id="cb32"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> vendor</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> download <span class="at">-d</span> vendor <span class="at">--only-binary</span><span class="op">=</span>:all: pika==1.3.2 deepdiff==7.0.1 ldap3==2.9.1</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> download <span class="at">-d</span> vendor <span class="at">--only-binary</span><span class="op">=</span>:all: pika==1.3.2 deepdiff==8.6.1 ldap3==2.9.1</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Then in <code>cdb/.env</code>, switch to offline install:</p>
-<pre class="env"><code>ADDITIONAL_LIBRARIES=--no-index --find-links /opt/vendor pika==1.3.2 deepdiff==7.0.1 ldap3==2.9.1</code></pre>
+<pre class="env"><code>ADDITIONAL_LIBRARIES=--no-index --find-links /opt/vendor pika==1.3.2 deepdiff==8.6.1 ldap3==2.9.1</code></pre>
 <p>And in <code>cdb/cdb.yaml</code>, add the vendor directory as a read-only volume:</p>
 <div class="sourceCode" id="cb34"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> ${AIRFLOW_PROJ_DIR:-.}/vendor:/opt/vendor:ro</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
