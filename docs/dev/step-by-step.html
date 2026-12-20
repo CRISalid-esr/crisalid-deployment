@@ -1037,9 +1037,9 @@ Corporate proxy — pip install may fail
 <p>You may encounter other undocumented proxy-related issues not covered here.</p>
 <p><strong>Workaround:</strong> pre-download the wheels on a machine with direct internet access and serve them as a local directory:</p>
 <div class="sourceCode" id="cb32"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> vendor</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> download <span class="at">-d</span> vendor <span class="at">--only-binary</span><span class="op">=</span>:all: pika==1.3.2 deepdiff==7.0.1 ldap3==2.9.1</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> download <span class="at">-d</span> vendor <span class="at">--only-binary</span><span class="op">=</span>:all: pika==1.3.2 deepdiff==8.6.1 ldap3==2.9.1</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Then in <code>cdb/.env</code>, switch to offline install:</p>
-<pre class="env"><code>ADDITIONAL_LIBRARIES=--no-index --find-links /opt/vendor pika==1.3.2 deepdiff==7.0.1 ldap3==2.9.1</code></pre>
+<pre class="env"><code>ADDITIONAL_LIBRARIES=--no-index --find-links /opt/vendor pika==1.3.2 deepdiff==8.6.1 ldap3==2.9.1</code></pre>
 <p>And in <code>cdb/cdb.yaml</code>, add the vendor directory as a read-only volume:</p>
 <div class="sourceCode" id="cb34"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> ${AIRFLOW_PROJ_DIR:-.}/vendor:/opt/vendor:ro</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
