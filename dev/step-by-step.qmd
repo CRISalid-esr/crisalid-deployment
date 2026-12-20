@@ -344,7 +344,7 @@ by `CDB_DAGS_REF`. Keep the tag shipped in `.env.sample` for the deployment rele
 one from the [CDB releases](https://github.com/CRISalid-esr/crisalid-directory-bridge/releases):
 
 ```env
-CDB_DAGS_REF=v1.2.0
+CDB_DAGS_REF=v1.3.0
 ```
 
 On its first run, `configure_cdb.sh` generates the Airflow secrets shared by all Airflow containers (Fernet key, JWT
@@ -426,13 +426,13 @@ You may encounter other undocumented proxy-related issues not covered here.
 
 ```bash
 mkdir vendor
-pip download -d vendor --only-binary=:all: pika==1.3.2 deepdiff==7.0.1 ldap3==2.9.1
+pip download -d vendor --only-binary=:all: pika==1.3.2 deepdiff==8.6.1 ldap3==2.9.1
 ```
 
 Then in `cdb/.env`, switch to offline install:
 
 ```env
-ADDITIONAL_LIBRARIES=--no-index --find-links /opt/vendor pika==1.3.2 deepdiff==7.0.1 ldap3==2.9.1
+ADDITIONAL_LIBRARIES=--no-index --find-links /opt/vendor pika==1.3.2 deepdiff==8.6.1 ldap3==2.9.1
 ```
 
 And in `cdb/cdb.yaml`, add the vendor directory as a read-only volume:

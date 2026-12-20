@@ -599,7 +599,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">Table of Contents</h2>
    
   <ul>
-  <li><a href="#x-1.7.2" id="toc-x-1.7.2" class="nav-link active" data-scroll-target="#x-1.7.2">1.7.x → 1.7.2</a>
+  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">1.7.2 → 1.7.3</a>
   <ul class="collapse">
   <li><a href="#component-versions" id="toc-component-versions" class="nav-link" data-scroll-target="#component-versions">Component versions</a></li>
   <li><a href="#what-changes" id="toc-what-changes" class="nav-link" data-scroll-target="#what-changes">What changes</a></li>
@@ -607,11 +607,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#environment-files" id="toc-environment-files" class="nav-link" data-scroll-target="#environment-files">2. Environment files</a>
   <ul class="collapse">
   <li><a href="#docker.env-shared" id="toc-docker.env-shared" class="nav-link" data-scroll-target="#docker.env-shared"><code>docker/.env</code> (shared)</a></li>
-  <li><a href="#dockerharvester.env" id="toc-dockerharvester.env" class="nav-link" data-scroll-target="#dockerharvester.env"><code>docker/harvester/.env</code></a></li>
+  <li><a href="#dockercdb.env" id="toc-dockercdb.env" class="nav-link" data-scroll-target="#dockercdb.env"><code>docker/cdb/.env</code></a></li>
   </ul></li>
   <li><a href="#redeploy" id="toc-redeploy" class="nav-link" data-scroll-target="#redeploy">3. Redeploy</a></li>
   </ul></li>
-  <li><a href="#section" id="toc-section" class="nav-link" data-scroll-target="#section">1.6 → 1.7</a>
+  <li><a href="#x-1.7.2" id="toc-x-1.7.2" class="nav-link" data-scroll-target="#x-1.7.2">1.7.x → 1.7.2</a>
   <ul class="collapse">
   <li><a href="#component-versions-1" id="toc-component-versions-1" class="nav-link" data-scroll-target="#component-versions-1">Component versions</a></li>
   <li><a href="#what-changes-1" id="toc-what-changes-1" class="nav-link" data-scroll-target="#what-changes-1">What changes</a></li>
@@ -619,6 +619,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#environment-files-1" id="toc-environment-files-1" class="nav-link" data-scroll-target="#environment-files-1">2. Environment files</a>
   <ul class="collapse">
   <li><a href="#docker.env-shared-1" id="toc-docker.env-shared-1" class="nav-link" data-scroll-target="#docker.env-shared-1"><code>docker/.env</code> (shared)</a></li>
+  <li><a href="#dockerharvester.env" id="toc-dockerharvester.env" class="nav-link" data-scroll-target="#dockerharvester.env"><code>docker/harvester/.env</code></a></li>
+  </ul></li>
+  <li><a href="#redeploy-1" id="toc-redeploy-1" class="nav-link" data-scroll-target="#redeploy-1">3. Redeploy</a></li>
+  </ul></li>
+  <li><a href="#section-1" id="toc-section-1" class="nav-link" data-scroll-target="#section-1">1.6 → 1.7</a>
+  <ul class="collapse">
+  <li><a href="#component-versions-2" id="toc-component-versions-2" class="nav-link" data-scroll-target="#component-versions-2">Component versions</a></li>
+  <li><a href="#what-changes-2" id="toc-what-changes-2" class="nav-link" data-scroll-target="#what-changes-2">What changes</a></li>
+  <li><a href="#check-out-the-release-2" id="toc-check-out-the-release-2" class="nav-link" data-scroll-target="#check-out-the-release-2">1. Check out the release</a></li>
+  <li><a href="#environment-files-2" id="toc-environment-files-2" class="nav-link" data-scroll-target="#environment-files-2">2. Environment files</a>
+  <ul class="collapse">
+  <li><a href="#docker.env-shared-2" id="toc-docker.env-shared-2" class="nav-link" data-scroll-target="#docker.env-shared-2"><code>docker/.env</code> (shared)</a></li>
   <li><a href="#dockersovisuplus.env" id="toc-dockersovisuplus.env" class="nav-link" data-scroll-target="#dockersovisuplus.env"><code>docker/sovisuplus/.env</code></a></li>
   <li><a href="#dockeropenwebui.env" id="toc-dockeropenwebui.env" class="nav-link" data-scroll-target="#dockeropenwebui.env"><code>docker/openwebui/.env</code></a></li>
   <li><a href="#dockercrisalid-agents.env" id="toc-dockercrisalid-agents.env" class="nav-link" data-scroll-target="#dockercrisalid-agents.env"><code>docker/crisalid-agents/.env</code></a></li>
@@ -626,7 +638,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#dockerneo4j-mcp.env" id="toc-dockerneo4j-mcp.env" class="nav-link" data-scroll-target="#dockerneo4j-mcp.env"><code>docker/neo4j-mcp/.env</code></a></li>
   </ul></li>
   <li><a href="#keycloak" id="toc-keycloak" class="nav-link" data-scroll-target="#keycloak">3. Keycloak</a></li>
-  <li><a href="#redeploy-1" id="toc-redeploy-1" class="nav-link" data-scroll-target="#redeploy-1">4. Redeploy</a></li>
+  <li><a href="#redeploy-2" id="toc-redeploy-2" class="nav-link" data-scroll-target="#redeploy-2">4. Redeploy</a></li>
   <li><a href="#after-the-restart" id="toc-after-the-restart" class="nav-link" data-scroll-target="#after-the-restart">5. After the restart</a>
   <ul class="collapse">
   <li><a href="#openwebui-connection-to-the-agents" id="toc-openwebui-connection-to-the-agents" class="nav-link" data-scroll-target="#openwebui-connection-to-the-agents">OpenWebUI: connection to the agents</a></li>
@@ -666,11 +678,115 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <blockquote class="blockquote">
 <p>What to change on an existing Docker Compose deployment when moving from one release of <code>crisalid-deployment</code> to the next. One section per release, newest first. A fresh installation does not need this page: follow <a href="../dev/step-by-step.html">Docker Compose - Step by Step</a>.</p>
 </blockquote>
+<section id="section" class="level1">
+<h1>1.7.2 → 1.7.3</h1>
+<section id="component-versions" class="level2">
+<h2 class="anchored" data-anchor-id="component-versions">Component versions</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>1.7.2</th>
+<th>1.7.3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SoVisu+ (<code>crisalidesr/sovisuplus:1.7</code>)</td>
+<td>1.7.0</td>
+<td>1.7.1</td>
+</tr>
+<tr class="even">
+<td>IKG (<code>crisalidesr/crisalid-ikg:1.7</code>)</td>
+<td>1.7.0</td>
+<td>1.7.1</td>
+</tr>
+<tr class="odd">
+<td>Apollo (<code>crisalidesr/crisalid-apollo:1.7</code>)</td>
+<td>1.7.1</td>
+<td>1.7.2</td>
+</tr>
+<tr class="even">
+<td>Harvester (<code>crisalidesr/svp-harvester:1.6</code>)</td>
+<td>1.6.1</td>
+<td>1.6.2</td>
+</tr>
+<tr class="odd">
+<td>Airflow (<code>apache/airflow</code>)</td>
+<td>3.1.7</td>
+<td>3.4.1</td>
+</tr>
+<tr class="even">
+<td>CDB DAGs (<code>CDB_DAGS_REF</code>)</td>
+<td>v1.2.0</td>
+<td>v1.3.0</td>
+</tr>
+<tr class="odd">
+<td>Other components</td>
+<td></td>
+<td>unchanged</td>
+</tr>
+</tbody>
+</table>
+<p>The CRISalid images keep their minor tags (<code>1.7</code>, <code>1.6</code>), which now point to the new patch releases: a <code>pull</code> is enough to get them.</p>
+</section>
+<section id="what-changes" class="level2">
+<h2 class="anchored" data-anchor-id="what-changes">What changes</h2>
+<p><strong>Airflow 3.4.1 and CDB 1.3.</strong> The directory bridge runs on Airflow 3.4.1, and its DAGs move to v1.3.0. The Airflow database schema is migrated by <code>airflow-init</code>, which <code>configure_cdb.sh</code> runs. The DAGs now read their Redis connection from the <code>AIRFLOW_CONN_DATA_VERSIONING_REDIS</code> variable that <code>configure_cdb.sh</code> already writes from the DAGs template: there is nothing to set by hand.</p>
+<p><strong>Airflow secrets are generated per deployment.</strong> On its first run, <code>configure_cdb.sh</code> generates the Fernet key, the JWT secret and the API secret key shared by all Airflow containers into <code>docker/cdb/.secrets</code>, then reuses them on every run. The Fernet key encrypts the connections and variables stored in the Airflow database: keep this file and include it in your backups.</p>
+<p><strong>Database migrations at startup.</strong> SoVisu+ (Prisma) and the harvester (Alembic) apply their schema migrations when their containers start: new columns for profile validation and structure website URLs in SoVisu+, a <code>force_recompute</code> flag on harvester retrievals. Nothing to run by hand.</p>
+<p><strong>SoVisu+ environment.</strong> SoVisu+ 1.7.1 renamed <code>PUBLICATION_LIST_ROLES_FILTER</code> to <code>NEXT_PUBLIC_PUBLICATION_LIST_ROLES_FILTER</code> internally. The container still reads <code>PUBLICATION_LIST_ROLES_FILTER</code>, so <code>docker/sovisuplus/.env</code> stays as it is.</p>
+</section>
+<section id="check-out-the-release" class="level2">
+<h2 class="anchored" data-anchor-id="check-out-the-release">1. Check out the release</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> fetch <span class="at">--tags</span> origin</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch prod/1.7</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> merge <span class="at">--ff-only</span> v1.7.3</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="environment-files" class="level2">
+<h2 class="anchored" data-anchor-id="environment-files">2. Environment files</h2>
+<section id="docker.env-shared" class="level3">
+<h3 class="anchored" data-anchor-id="docker.env-shared"><code>docker/.env</code> (shared)</h3>
+<p>Change:</p>
+<pre class="env"><code>CDB_DAGS_REF=v1.3.0</code></pre>
+<p>The <code>.env</code> of an existing deployment still holds <code>v1.2.0</code>: if it is left as is, Airflow 3.4.1 runs the previous version of the DAGs.</p>
+</section>
+<section id="dockercdb.env" class="level3">
+<h3 class="anchored" data-anchor-id="dockercdb.env"><code>docker/cdb/.env</code></h3>
+<p>Nothing to edit: <code>configure_cdb.sh</code> regenerates it from <code>cdb/.env.sample</code>, now with the Airflow secrets and <code>deepdiff==8.6.1</code> in <code>ADDITIONAL_LIBRARIES</code>. If you install the libraries from a local folder (<code>/opt/vendor</code>), download <code>deepdiff==8.6.1</code> into it first (see <a href="../dev/step-by-step.html">Step by Step</a>).</p>
+</section>
+</section>
+<section id="redeploy" class="level2">
+<h2 class="anchored" data-anchor-id="redeploy">3. Redeploy</h2>
+<p>Before upgrading, check in the Airflow console that no DAG run is in progress, so that the scheduler and workers are not stopped in the middle of a load.</p>
+<p>From <code>docker/</code>, with your usual <code>-f</code> files and <code>--profile</code> options:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Stop the directory bridge first: configure_cdb.sh replaces the DAGs and cdb/.env</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># before it stops the Airflow containers itself</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.yaml <span class="at">-f</span> docker-compose.prod.yaml <span class="dt">\</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--profile</span> cdb stop</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Generates cdb/.secrets on first run, migrates the Airflow database</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># and checks that it prints "Using DAGs repo ref: v1.3.0"</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="ex">./configure_cdb.sh</span> prod</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.yaml <span class="at">-f</span> docker-compose.prod.yaml <span class="dt">\</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">--profile</span> … pull <span class="at">--include-deps</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.yaml <span class="at">-f</span> docker-compose.prod.yaml <span class="dt">\</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">--profile</span> … up <span class="at">-d</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Then:</p>
+<ul>
+<li>back up <code>docker/cdb/.secrets</code> along with the rest of the deployment;</li>
+<li>check that the Airflow containers are <code>healthy</code> (<code>docker compose … ps</code>) and that the console lists the DAGs without import errors;</li>
+<li>in the SoVisu+ and <code>harvester-worker</code> logs, check that the migrations were applied without error.</li>
+</ul>
+</section>
+</section>
 <section id="x-1.7.2" class="level1">
 <h1>1.7.x → 1.7.2</h1>
 <p>From 1.7.0 or 1.7.1: 1.7.1 only added a JVM option to Keycloak and needs no step of its own.</p>
-<section id="component-versions" class="level2">
-<h2 class="anchored" data-anchor-id="component-versions">Component versions</h2>
+<section id="component-versions-1" class="level2">
+<h2 class="anchored" data-anchor-id="component-versions-1">Component versions</h2>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -693,8 +809,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 </section>
-<section id="what-changes" class="level2">
-<h2 class="anchored" data-anchor-id="what-changes">What changes</h2>
+<section id="what-changes-1" class="level2">
+<h2 class="anchored" data-anchor-id="what-changes-1">What changes</h2>
 <p><strong>Published ports listen on <code>127.0.0.1</code> by default.</strong> This is the change to check before upgrading. The host interface of each published port now comes from two defaults in <code>docker/.env</code>, which each project can override in its own <code>.env</code>:</p>
 <ul>
 <li><code>DEFAULT_BIND_ADDR</code>: ports served through a reverse proxy (SoVisu+, Keycloak, harvester UI, OpenWebUI);</li>
@@ -708,17 +824,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <p><strong>Keycloak realm template.</strong> The template has been refreshed from a sanitized export and a script, <code>keycloak/sanitize_realm_export.sh</code>, now produces it (see <a href="../dev/export-kc-realm.html">Export Keycloak realm</a>). It is only imported when the realm is created: nothing to do on an existing realm.</p>
 </section>
-<section id="check-out-the-release" class="level2">
-<h2 class="anchored" data-anchor-id="check-out-the-release">1. Check out the release</h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> fetch <span class="at">--tags</span> origin</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch prod/1.7</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> merge <span class="at">--ff-only</span> v1.7.2</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="check-out-the-release-1" class="level2">
+<h2 class="anchored" data-anchor-id="check-out-the-release-1">1. Check out the release</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> fetch <span class="at">--tags</span> origin</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch prod/1.7</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> merge <span class="at">--ff-only</span> v1.7.2</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>The port lines of the compose files have changed. If you uncommented or edited some of them on your deployment (for example the AMQP line of <code>crisalid-bus.yaml</code>), <code>git stash</code> those changes before the merge and apply them again on the new lines, with the bind address variables of step 2 instead of a bare port.</p>
 </section>
-<section id="environment-files" class="level2">
-<h2 class="anchored" data-anchor-id="environment-files">2. Environment files</h2>
-<section id="docker.env-shared" class="level3">
-<h3 class="anchored" data-anchor-id="docker.env-shared"><code>docker/.env</code> (shared)</h3>
+<section id="environment-files-1" class="level2">
+<h2 class="anchored" data-anchor-id="environment-files-1">2. Environment files</h2>
+<section id="docker.env-shared-1" class="level3">
+<h3 class="anchored" data-anchor-id="docker.env-shared-1"><code>docker/.env</code> (shared)</h3>
 <p>Add:</p>
 <pre class="env"><code># Host interface the published ports listen on (loopback by default)
 DEFAULT_BIND_ADDR=127.0.0.1
@@ -801,23 +917,23 @@ Set the project variables in the project’s <code>.env</code> only
 <pre class="env"><code>SVP_JEL_PROXY_PORT=…    # the proxy is no longer published, the harvester reaches it on 3030 over the Docker network</code></pre>
 </section>
 </section>
-<section id="redeploy" class="level2">
-<h2 class="anchored" data-anchor-id="redeploy">3. Redeploy</h2>
+<section id="redeploy-1" class="level2">
+<h2 class="anchored" data-anchor-id="redeploy-1">3. Redeploy</h2>
 <p>From <code>docker/</code>, with your usual <code>-f</code> files and <code>--profile</code> options:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.yaml <span class="at">-f</span> docker-compose.prod.yaml <span class="dt">\</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--profile</span> … pull <span class="at">--include-deps</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.yaml <span class="at">-f</span> docker-compose.prod.yaml <span class="dt">\</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--profile</span> … up <span class="at">-d</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.yaml <span class="at">-f</span> docker-compose.prod.yaml <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--profile</span> … pull <span class="at">--include-deps</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.yaml <span class="at">-f</span> docker-compose.prod.yaml <span class="dt">\</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--profile</span> … up <span class="at">-d</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p><code>svp-jel-proxy</code> is recreated for its new image, and every container with a published port for its new port binding. Then check that only the intended ports listen outside loopback (<code>127.0.0.1:…-&gt;…</code> everywhere else):</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> ps <span class="at">--format</span> <span class="st">'{{.Names}}\t{{.Ports}}'</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> ps <span class="at">--format</span> <span class="st">'{{.Names}}\t{{.Ports}}'</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>From the other hosts (reverse proxy, other VM), check that the ports they need still answer.</p>
 </section>
 </section>
-<section id="section" class="level1">
+<section id="section-1" class="level1">
 <h1>1.6 → 1.7</h1>
-<section id="component-versions-1" class="level2">
-<h2 class="anchored" data-anchor-id="component-versions-1">Component versions</h2>
+<section id="component-versions-2" class="level2">
+<h2 class="anchored" data-anchor-id="component-versions-2">Component versions</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -895,8 +1011,8 @@ Set the project variables in the project’s <code>.env</code> only
 </tbody>
 </table>
 </section>
-<section id="what-changes-1" class="level2">
-<h2 class="anchored" data-anchor-id="what-changes-1">What changes</h2>
+<section id="what-changes-2" class="level2">
+<h2 class="anchored" data-anchor-id="what-changes-2">What changes</h2>
 <p><strong>End-to-end authentication of the AI stack.</strong> This is the breaking change of the release.</p>
 <ul>
 <li>The chat clients (the SoVisu+ assistant and OpenWebUI) no longer call the agents with a shared API key: they forward the Keycloak access token of the signed-in user.</li>
@@ -912,16 +1028,16 @@ Set the project variables in the project’s <code>.env</code> only
 <li>a direct sign-in route for SoVisu+ (<code>SVP_KEYCLOAK_IDP_HINT</code>) and a switch for its assistant (<code>SVP_CHAT_ENABLED</code>).</li>
 </ul>
 </section>
-<section id="check-out-the-release-1" class="level2">
-<h2 class="anchored" data-anchor-id="check-out-the-release-1">1. Check out the release</h2>
-<div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> fetch <span class="at">--tags</span> origin</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch <span class="at">-c</span> prod/1.7 v1.7.0</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="check-out-the-release-2" class="level2">
+<h2 class="anchored" data-anchor-id="check-out-the-release-2">1. Check out the release</h2>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> fetch <span class="at">--tags</span> origin</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch <span class="at">-c</span> prod/1.7 v1.7.0</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Do the next two steps (environment files, Keycloak) before restarting the stack.</p>
 </section>
-<section id="environment-files-1" class="level2">
-<h2 class="anchored" data-anchor-id="environment-files-1">2. Environment files</h2>
-<section id="docker.env-shared-1" class="level3">
-<h3 class="anchored" data-anchor-id="docker.env-shared-1"><code>docker/.env</code> (shared)</h3>
+<section id="environment-files-2" class="level2">
+<h2 class="anchored" data-anchor-id="environment-files-2">2. Environment files</h2>
+<section id="docker.env-shared-2" class="level3">
+<h3 class="anchored" data-anchor-id="docker.env-shared-2"><code>docker/.env</code> (shared)</h3>
 <p>Remove:</p>
 <pre class="env"><code>KEYCLOAK_INTERNAL_HOST=…                 # no internal Keycloak host any more
 SOVISUPLUS_KEYCLOAK_CLIENT_ID=…          # moved to sovisuplus/.env
@@ -997,7 +1113,7 @@ CRISALID_AGENTS_KEYCLOAK_SSL_VERIFY=true</code></pre>
 <section id="dockerhorizon-europe-index.env-new" class="level3">
 <h3 class="anchored" data-anchor-id="dockerhorizon-europe-index.env-new"><code>docker/horizon-europe-index/.env</code> (new)</h3>
 <p>The file must exist even if the profile is never started, because the main compose file includes it:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> docker/horizon-europe-index/.env.sample docker/horizon-europe-index/.env</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> docker/horizon-europe-index/.env.sample docker/horizon-europe-index/.env</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </section>
 <section id="dockerneo4j-mcp.env" class="level3">
 <h3 class="anchored" data-anchor-id="dockerneo4j-mcp.env"><code>docker/neo4j-mcp/.env</code></h3>
@@ -1015,23 +1131,23 @@ CRISALID_AGENTS_KEYCLOAK_SSL_VERIFY=true</code></pre>
 </ul>
 <p>Copy the secret of each client into the <code>.env</code> file of its service (step 2), then run the checks of <a href="../security/keycloak/clients-scopes.html#verification">Clients &amp; scopes → Verification</a>.</p>
 </section>
-<section id="redeploy-1" class="level2">
-<h2 class="anchored" data-anchor-id="redeploy-1">4. Redeploy</h2>
+<section id="redeploy-2" class="level2">
+<h2 class="anchored" data-anchor-id="redeploy-2">4. Redeploy</h2>
 <p>From <code>docker/</code>, with your usual <code>-f</code> files and <code>--profile</code> options. The <code>crisalid-agents-owui</code> profile no longer exists: remove it from your commands.</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># DAGs of the directory bridge: check that it prints "Using DAGs repo ref: v1.2.0"</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./configure_cdb.sh</span> prod</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.yaml <span class="at">-f</span> docker-compose.prod.yaml <span class="dt">\</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--profile</span> … pull <span class="at">--include-deps</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co"># --remove-orphans deletes the former crisalid-agents-owui container</span></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.yaml <span class="at">-f</span> docker-compose.prod.yaml <span class="dt">\</span></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">--profile</span> … up <span class="at">-d</span> <span class="at">--remove-orphans</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># DAGs of the directory bridge: check that it prints "Using DAGs repo ref: v1.2.0"</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./configure_cdb.sh</span> prod</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.yaml <span class="at">-f</span> docker-compose.prod.yaml <span class="dt">\</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--profile</span> … pull <span class="at">--include-deps</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="co"># --remove-orphans deletes the former crisalid-agents-owui container</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.yaml <span class="at">-f</span> docker-compose.prod.yaml <span class="dt">\</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">--profile</span> … up <span class="at">-d</span> <span class="at">--remove-orphans</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p><code>keycloak</code>, <code>neo4j-mcp</code>, <code>crisalid-agents-chat-api</code>, <code>sovisuplus</code> and <code>openwebui</code> are recreated because their image or configuration changed. Check that Keycloak was: the network alias only takes effect on a new container.</p>
 <p>From the SoVisu+ container (or any other), the public Keycloak hostname must resolve to the reverse proxy, not to a Docker address, and the public OIDC endpoint must answer:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose exec sovisuplus sh <span class="at">-c</span> <span class="st">'</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="st">  getent hosts &lt;keycloak public host&gt;</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="st">  wget -qO- https://&lt;keycloak public host&gt;/realms/&lt;realm&gt;/.well-known/openid-configuration | head -c 200'</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose exec sovisuplus sh <span class="at">-c</span> <span class="st">'</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="st">  getent hosts &lt;keycloak public host&gt;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="st">  wget -qO- https://&lt;keycloak public host&gt;/realms/&lt;realm&gt;/.well-known/openid-configuration | head -c 200'</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </section>
 <section id="after-the-restart" class="level2">
 <h2 class="anchored" data-anchor-id="after-the-restart">5. After the restart</h2>
