@@ -770,7 +770,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td>crisalid-ikg (inbound directory)</td>
 <td>✅</td>
-<td><code>crisalid-ikg-people-batch</code>, <code>crisalid-ikg-structures-batch</code></td>
+<td><code>crisalid-ikg-people-batch</code>, <code>crisalid-ikg-structures-batch</code>, <code>crisalid-ikg-projects-batch</code></td>
 </tr>
 <tr class="even">
 <td>crisalid-ikg (publications)</td>
@@ -838,6 +838,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><code>dlq.crisalid-ikg-structures-batch</code></td>
 <td><code>dlx.directory</code></td>
 <td><code>crisalid-ikg-structures-batch</code></td>
+<td>dead-letter</td>
+<td>manual</td>
+<td>Dead-letter queue</td>
+</tr>
+<tr class="odd">
+<td><code>crisalid-ikg-projects-batch</code></td>
+<td><code>directory</code></td>
+<td><code>event.projects.project.*.batch</code></td>
+<td>CDB (<code>load_oscar_projects</code>)</td>
+<td>crisalid-ikg</td>
+<td>DLQ on <code>dlx.directory</code>; one consumer worker</td>
+</tr>
+<tr class="even">
+<td><code>dlq.crisalid-ikg-projects-batch</code></td>
+<td><code>dlx.directory</code></td>
+<td><code>crisalid-ikg-projects-batch</code></td>
 <td>dead-letter</td>
 <td>manual</td>
 <td>Dead-letter queue</td>
@@ -1924,9 +1940,7 @@ Example of a “deleted” event
 <section id="project-events-directory-exchange" class="level4">
 <h4 class="anchored" data-anchor-id="project-events-directory-exchange">Project events (<code>directory</code> exchange)</h4>
 <p>Research projects read by CDB (<code>load_oscar_projects</code> DAG) from the database of <a href="https://github.com/CRISalid-esr/crisalid-oscar-adapter">crisalid-oscar-adapter</a> (COA), which itself extracts them from Oscar. One message per project, carrying the whole project subgraph: work packages and tasks, contributions, fundings and funding applications.</p>
-<blockquote class="blockquote">
-<p>ℹ️ No consumer is bound to these routing keys yet: the IKG consumer is under development. Until a queue is declared, the messages are not routed anywhere.</p>
-</blockquote>
+<p>Consumed by crisalid-ikg from the <code>crisalid-ikg-projects-batch</code> queue (dead-letter queue <code>dlq.crisalid-ikg-projects-batch</code>), one message at a time. A message that does not validate against the contract is rejected to the dead-letter queue. No project event is republished on the <code>graph</code> exchange yet.</p>
 <section id="routing-keys-2" class="level5">
 <h5 class="anchored" data-anchor-id="routing-keys-2">Routing keys</h5>
 <p>Pattern:</p>

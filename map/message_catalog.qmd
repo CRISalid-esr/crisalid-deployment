@@ -59,7 +59,7 @@ not affect the other.
 |---|---|---|
 | sovisuplus | ✅ | `sovisuplus-interactive`, `sovisuplus-batch` |
 | crisalid-ikg (inbound actions) | ✅ | `crisalid-ikg-actions-interactive` |
-| crisalid-ikg (inbound directory) | ✅ | `crisalid-ikg-people-batch`, `crisalid-ikg-structures-batch` |
+| crisalid-ikg (inbound directory) | ✅ | `crisalid-ikg-people-batch`, `crisalid-ikg-structures-batch`, `crisalid-ikg-projects-batch` |
 | crisalid-ikg (publications) | ✅ | `crisalid-ikg-publications-batch`, `crisalid-ikg-publications-interactive`, `crisalid-ikg-harvesting-events-batch`, `crisalid-ikg-harvesting-events-interactive` |
 | svp-harvester | ✅ | `svp-harvester-interactive`, `svp-harvester-batch` |
 
@@ -75,6 +75,8 @@ not affect the other.
 | `dlq.crisalid-ikg-people-batch` | `dlx.directory` | `crisalid-ikg-people-batch` | dead-letter | manual | Dead-letter queue |
 | `crisalid-ikg-structures-batch` | `directory` | `event.structures.structure.*.batch` | ETL pipelines | crisalid-ikg | DLQ on `dlx.directory` |
 | `dlq.crisalid-ikg-structures-batch` | `dlx.directory` | `crisalid-ikg-structures-batch` | dead-letter | manual | Dead-letter queue |
+| `crisalid-ikg-projects-batch` | `directory` | `event.projects.project.*.batch` | CDB (`load_oscar_projects`) | crisalid-ikg | DLQ on `dlx.directory`; one consumer worker |
+| `dlq.crisalid-ikg-projects-batch` | `dlx.directory` | `crisalid-ikg-projects-batch` | dead-letter | manual | Dead-letter queue |
 | `crisalid-ikg-actions-interactive` | `graph` | `task.*.*.*.interactive` | sovisuplus | crisalid-ikg | DLQ on `dlx.graph` |
 | `dlq.crisalid-ikg-actions-interactive` | `dlx.graph` | `crisalid-ikg-actions-interactive` | dead-letter | manual | Dead-letter queue |
 | `sovisuplus-interactive` | `graph` | `event.*.*.*.interactive` | crisalid-ikg | sovisuplus | DLQ on `dlx.graph` |
@@ -1089,8 +1091,9 @@ Research projects read by CDB (`load_oscar_projects` DAG) from the database of
 from Oscar. One message per project, carrying the whole project subgraph: work packages and tasks, contributions,
 fundings and funding applications.
 
-> ℹ️ No consumer is bound to these routing keys yet: the IKG consumer is under development. Until a queue is
-> declared, the messages are not routed anywhere.
+Consumed by crisalid-ikg from the `crisalid-ikg-projects-batch` queue (dead-letter queue
+`dlq.crisalid-ikg-projects-batch`), one message at a time. A message that does not validate against the contract is
+rejected to the dead-letter queue. No project event is republished on the `graph` exchange yet.
 
 ##### Routing keys
 
