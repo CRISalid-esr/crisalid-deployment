@@ -220,6 +220,11 @@ if [ -f "$TEMPLATE_ENV" ]; then
   export CDB_REDIS_DB=0
   export RESTART_TRIGGER="$(date +%s)"
   export OVERRIDE_LDAP_STRUCTURE_DATA_FROM_SPREADSHEET="${OVERRIDE_LDAP_STRUCTURE_DATA_FROM_SPREADSHEET:-False}"
+  # Optional COA database (Oscar projects): the load_oscar_projects DAG fails if it is run without it
+  export AIRFLOW_CONN_COA_DATABASE="${COA_DATABASE_URL:-}"
+  if [[ -z "$AIRFLOW_CONN_COA_DATABASE" ]]; then
+    echo "COA_DATABASE_URL is not set: the load_oscar_projects DAG will not be able to run"
+  fi
 
   # Required variables
   : "${LDAP_HOST:?Missing LDAP_HOST in environment}"

@@ -222,6 +222,14 @@ Each directory under `docker/` (e.g. `apollo`, `crisalid-bus`, `ikg`, `neo4j`, `
 > LDAP_BIND_DN=
 > LDAP_BIND_PASSWORD=
 > ```
+>
+> If you want CDB to load research projects from Oscar (`load_oscar_projects` DAG), also set the URL of the
+> [crisalid-oscar-adapter](https://github.com/CRISalid-esr/crisalid-oscar-adapter) (COA) database, with a read-only
+> role. The host must be reachable from the CDB containers. Leave it empty if you do not use Oscar.
+>
+> ```env
+> COA_DATABASE_URL=postgresql://coa_reader:my-password@coa-db-host:5432/coa
+> ```
 
 ### 2. 🔧 Configure CRISalid Bus
 

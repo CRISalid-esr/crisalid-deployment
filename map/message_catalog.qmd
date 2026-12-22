@@ -33,7 +33,7 @@ Messages are primarily of two types: **events** and **tasks**.
 
 | Exchange       | Purpose                                      | Type    | Delivery strategy | Documented messages                                |
 |----------------|----------------------------------------------|---------|-------------------|----------------------------------------------------|
-| `directory`    | Institutional directories and reference data | `topic` | at-least-once     | people, structures                                 |
+| `directory`    | Institutional directories and reference data | `topic` | at-least-once     | people, structures, projects                       |
 | `publications` | Publication harvesting workflows             | `topic` | at-least-once     | publication, harvestings                           |
 | `graph`        | Downstream graph-facing integrations         | `topic` | at-least-once     | people, structures, <br/>publications, harvestings, changes |
 
@@ -121,12 +121,13 @@ at-least-once
 
 ### Topic and Routing Key Patterns
 
-There are two main patterns for routing keys in the `directory` exchange. All directory messages are ETL-sourced
+There are three main patterns for routing keys in the `directory` exchange. All directory messages are ETL-sourced
 and carry the `.batch` mode segment:
 
 ```text
 event.structures.structure.<action>.batch
 event.people.person.<action>.batch
+event.projects.project.<action>.batch
 ```
 
 <details>
@@ -140,6 +141,10 @@ event.people.person.created.batch
 event.people.person.updated.batch
 event.people.person.deleted.batch
 event.people.person.unchanged.batch
+event.projects.project.created.batch
+event.projects.project.updated.batch
+event.projects.project.deleted.batch
+event.projects.project.unchanged.batch
 ```
 </details>
 
@@ -1074,6 +1079,598 @@ no
   (e.g. `PR`, `MCF`, `DR`, `CR`, `IR`, `Post-doc`).
 * `external: true` marks people who are not managed by the institution (e.g. co-authors discovered through
   publication harvesting). External people carry no `memberships` or `employments`.
+
+---
+
+#### Project events (`directory` exchange)
+
+Research projects read by CDB (`load_oscar_projects` DAG) from the database of
+[crisalid-oscar-adapter](https://github.com/CRISalid-esr/crisalid-oscar-adapter) (COA), which itself extracts them
+from Oscar. One message per project, carrying the whole project subgraph: work packages and tasks, contributions,
+fundings and funding applications.
+
+> ℹ️ No consumer is bound to these routing keys yet: the IKG consumer is under development. Until a queue is
+> declared, the messages are not routed anywhere.
+
+##### Routing keys
+
+Pattern:
+
+```text
+event.projects.project.<action>.batch
+```
+
+<details>
+<summary>Full list of routing keys for project events</summary>
+```text
+event.projects.project.created.batch
+event.projects.project.updated.batch
+event.projects.project.deleted.batch
+event.projects.project.unchanged.batch
+```
+</details>
+
+##### Ack required
+
+```text
+no
+```
+
+##### Payload
+
+The normative definition is the JSON Schema
+[`contracts/projects_event/schema.json`](https://github.com/CRISalid-esr/crisalid-directory-bridge/blob/dev-main/contracts/projects_event/schema.json) of the CDB repository (format version `0.1.0`, in
+`x-format-version`), with synthetic [example messages](https://github.com/CRISalid-esr/crisalid-directory-bridge/tree/dev-main/contracts/projects_event/examples) that consumers can reuse as test fixtures. The
+outline below is informative.
+
+<details>
+<summary>Outline of project events</summary>
+
+```json
+{
+  "projects_event": {
+    "type": "created|updated|deleted|unchanged",
+    "data": {
+      "identifiers": [{"type": "oscar", "value": "<string>"}],
+      "kind": "project",
+      "code": "<string>",
+      "names": [{"value": "<string>", "language": "und"}],
+      "acronym": "<string>",
+      "status": "in_preparation|awaiting_start|ongoing|completed|aborted",
+      "start_date": "YYYY-MM-DD",
+      "end_date": "YYYY-MM-DD",
+      "subjects": [{"scheme": "erc|local|keyword", "code": "<string>", "label": "<string>"}],
+      "public_description": [{"value": "<string>", "language": "<language code>"}],
+      "internal_description": [{"value": "<string>", "language": "<language code>"}],
+      "generated_description": [{"value": "<string>", "language": "<language code>"}],
+      "parts": ["<same structure, kind work_package|task>"],
+      "contributions": [
+        {
+          "identifiers": [{"type": "oscar", "value": "<string>"}],
+          "contributor": "<person|organisation>",
+          "role": "principal_investigator|project_member|project_manager|host_structure|managing_structure|coordinator|beneficiary|associated_partner|affiliated_entity|subcontractor",
+          "start_date": "YYYY-MM-DD",
+          "end_date": "YYYY-MM-DD",
+          "funding": "<oscar identifier of the funding>"
+        }
+      ],
+      "fundings": [
+        {
+          "identifiers": [{"type": "oscar|local|grant_number", "value": "<string>"}],
+          "name": "<string>",
+          "status": "planned|requested|granted|not_granted|ongoing|completed|terminated",
+          "start_date": "YYYY-MM-DD",
+          "end_date": "YYYY-MM-DD",
+          "monetary_amount": {"value": "<decimal string>", "currency": "<ISO 4217 code>"},
+          "providers": [{"organisation": "<organisation>", "position": "funder|co_funder"}],
+          "application": {
+            "identifiers": [{"type": "oscar", "value": "<funding oscar identifier>:application"}],
+            "status": "in_preparation|submitted|rejected|accepted",
+            "addressees": [{"organisation": "<organisation>", "position": "funder|co_funder"}],
+            "requesters": [{"agent": "<person|organisation>", "position": "principal_investigator|coordinator|beneficiary|associated_partner|affiliated_entity|subcontractor"}]
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+Embedded entities:
+
+```json
+{
+  "entity": "person",
+  "identifiers": [{"type": "oscar|local|eppn|orcid|idref|idhals|idhali|scopus", "value": "<string>"}],
+  "given_name": "<string>",
+  "family_name": "<string>"
+}
+```
+
+```json
+{
+  "entity": "organisation",
+  "identifiers": [{"type": "oscar|uai|nns|siret|siren|ror|idref|local|vat|duns|...", "value": "<string>"}],
+  "name": "<string>",
+  "short_name": "<string>",
+  "type_label": "<string>",
+  "country_code": "<ISO 3166 alpha-2>",
+  "city": "<string>",
+  "url": "<string>"
+}
+```
+
+</details>
+
+###### Example payloads
+
+<details>
+<summary>Created project with funding, application and contributions (synthetic data)</summary>
+
+```json
+{
+  "projects_event": {
+    "type": "created",
+    "data": {
+      "identifiers": [
+        {
+          "type": "oscar",
+          "value": "oscar:project:1042"
+        }
+      ],
+      "kind": "project",
+      "names": [
+        {
+          "value": "Trade, Identity and Exchange on the Southern Shores. Coastal Communities in Late Antique Gaul",
+          "language": "und"
+        }
+      ],
+      "acronym": "TIDES",
+      "status": "ongoing",
+      "start_date": "2026-01-01",
+      "end_date": "2028-12-31",
+      "subjects": [
+        {
+          "scheme": "erc",
+          "code": "SH6_3",
+          "label": "Archéologie générale, archéométrie, archéologie des paysages"
+        }
+      ],
+      "public_description": [
+        {
+          "value": "Between the 3rd and 7th c. CE, the harbours of southern Gaul linked inland towns to Mediterranean trade.",
+          "language": "en"
+        }
+      ],
+      "generated_description": [
+        {
+          "value": "Le projet TIDES étudie les ports du sud de la Gaule.",
+          "language": "fr"
+        },
+        {
+          "value": "The TIDES project studies the harbours of southern Gaul.",
+          "language": "en"
+        }
+      ],
+      "parts": [],
+      "contributions": [
+        {
+          "identifiers": [
+            {
+              "type": "oscar",
+              "value": "oscar:participation:1042:9311:principal_investigator"
+            }
+          ],
+          "contributor": {
+            "entity": "person",
+            "identifiers": [
+              {
+                "type": "oscar",
+                "value": "oscar:person:9311"
+              },
+              {
+                "type": "local",
+                "value": "ckervella"
+              },
+              {
+                "type": "eppn",
+                "value": "ckervella@univ-example.fr"
+              }
+            ],
+            "given_name": "Claire",
+            "family_name": "Kervella"
+          },
+          "role": "principal_investigator",
+          "start_date": "2026-01-01",
+          "end_date": "2028-12-31"
+        },
+        {
+          "identifiers": [
+            {
+              "type": "oscar",
+              "value": "oscar:participation:1042:9412:principal_investigator"
+            }
+          ],
+          "contributor": {
+            "entity": "person",
+            "identifiers": [
+              {
+                "type": "oscar",
+                "value": "oscar:person:9412"
+              }
+            ],
+            "given_name": "Luca",
+            "family_name": "Ferrandi"
+          },
+          "role": "principal_investigator",
+          "start_date": "2026-01-01",
+          "end_date": "2028-12-31"
+        },
+        {
+          "identifiers": [
+            {
+              "type": "oscar",
+              "value": "oscar:activityorganization:5521"
+            }
+          ],
+          "contributor": {
+            "entity": "organisation",
+            "identifiers": [
+              {
+                "type": "oscar",
+                "value": "oscar:organization:6410"
+              },
+              {
+                "type": "nns",
+                "value": "200012345X"
+              },
+              {
+                "type": "uai",
+                "value": "U990"
+              }
+            ],
+            "name": "LARIV : Laboratoire des rivages antiques (UMR 9990)",
+            "short_name": "UMR 9990 - LARIV",
+            "type_label": "Laboratoire",
+            "country_code": "FR",
+            "city": "ARLES",
+            "url": "https://lariv.example.org/"
+          },
+          "role": "host_structure",
+          "funding": "oscar:activity:2087"
+        },
+        {
+          "identifiers": [
+            {
+              "type": "oscar",
+              "value": "oscar:activityorganization:5523"
+            }
+          ],
+          "contributor": {
+            "entity": "organisation",
+            "identifiers": [
+              {
+                "type": "oscar",
+                "value": "oscar:organization:6412"
+              },
+              {
+                "type": "siret",
+                "value": "12345678900011"
+              },
+              {
+                "type": "uai",
+                "value": "0999999X"
+              }
+            ],
+            "name": "Université Exemple",
+            "short_name": "Univ. Exemple",
+            "country_code": "FR",
+            "city": "LYON"
+          },
+          "role": "coordinator",
+          "funding": "oscar:activity:2087"
+        }
+      ],
+      "fundings": [
+        {
+          "identifiers": [
+            {
+              "type": "oscar",
+              "value": "oscar:activity:2087"
+            },
+            {
+              "type": "local",
+              "value": "2025DRI01234"
+            }
+          ],
+          "name": "SUBVENTION – TIDES",
+          "status": "ongoing",
+          "start_date": "2026-01-01",
+          "end_date": "2028-12-31",
+          "monetary_amount": {
+            "value": "184300.00",
+            "currency": "EUR"
+          },
+          "providers": [
+            {
+              "organisation": {
+                "entity": "organisation",
+                "identifiers": [
+                  {
+                    "type": "oscar",
+                    "value": "oscar:organization:6415"
+                  }
+                ],
+                "name": "Fondation Exemple"
+              },
+              "position": "funder"
+            }
+          ],
+          "application": {
+            "identifiers": [
+              {
+                "type": "oscar",
+                "value": "oscar:activity:2087:application"
+              }
+            ],
+            "status": "accepted",
+            "addressees": [
+              {
+                "organisation": {
+                  "entity": "organisation",
+                  "identifiers": [
+                    {
+                      "type": "oscar",
+                      "value": "oscar:organization:6415"
+                    }
+                  ],
+                  "name": "Fondation Exemple"
+                },
+                "position": "funder"
+              }
+            ],
+            "requesters": [
+              {
+                "agent": {
+                  "entity": "person",
+                  "identifiers": [
+                    {
+                      "type": "oscar",
+                      "value": "oscar:person:9311"
+                    },
+                    {
+                      "type": "local",
+                      "value": "ckervella"
+                    },
+                    {
+                      "type": "eppn",
+                      "value": "ckervella@univ-example.fr"
+                    }
+                  ],
+                  "given_name": "Claire",
+                  "family_name": "Kervella"
+                },
+                "position": "principal_investigator"
+              },
+              {
+                "agent": {
+                  "entity": "person",
+                  "identifiers": [
+                    {
+                      "type": "oscar",
+                      "value": "oscar:person:9412"
+                    }
+                  ],
+                  "given_name": "Luca",
+                  "family_name": "Ferrandi"
+                },
+                "position": "principal_investigator"
+              },
+              {
+                "agent": {
+                  "entity": "organisation",
+                  "identifiers": [
+                    {
+                      "type": "oscar",
+                      "value": "oscar:organization:6412"
+                    },
+                    {
+                      "type": "siret",
+                      "value": "12345678900011"
+                    },
+                    {
+                      "type": "uai",
+                      "value": "0999999X"
+                    }
+                  ],
+                  "name": "Université Exemple",
+                  "short_name": "Univ. Exemple",
+                  "country_code": "FR",
+                  "city": "LYON"
+                },
+                "position": "coordinator"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>Aborted project with a completed funding (synthetic data)</summary>
+
+```json
+{
+  "projects_event": {
+    "type": "updated",
+    "data": {
+      "identifiers": [
+        {
+          "type": "oscar",
+          "value": "oscar:project:2003"
+        }
+      ],
+      "kind": "project",
+      "names": [
+        {
+          "value": "Synthetic aborted project",
+          "language": "und"
+        }
+      ],
+      "status": "aborted",
+      "start_date": "2024-01-01",
+      "end_date": "2025-06-30",
+      "subjects": [],
+      "parts": [],
+      "contributions": [
+        {
+          "identifiers": [
+            {
+              "type": "oscar",
+              "value": "oscar:activityorganization:6001"
+            }
+          ],
+          "contributor": {
+            "entity": "organisation",
+            "identifiers": [
+              {
+                "type": "oscar",
+                "value": "oscar:organization:6412"
+              },
+              {
+                "type": "siret",
+                "value": "12345678900011"
+              },
+              {
+                "type": "uai",
+                "value": "0999999X"
+              }
+            ],
+            "name": "Université Exemple",
+            "short_name": "Univ. Exemple",
+            "country_code": "FR",
+            "city": "LYON"
+          },
+          "role": "beneficiary",
+          "funding": "oscar:activity:3002"
+        }
+      ],
+      "fundings": [
+        {
+          "identifiers": [
+            {
+              "type": "oscar",
+              "value": "oscar:activity:3002"
+            },
+            {
+              "type": "grant_number",
+              "value": "101000000"
+            }
+          ],
+          "status": "completed",
+          "providers": [
+            {
+              "organisation": {
+                "entity": "organisation",
+                "identifiers": [
+                  {
+                    "type": "oscar",
+                    "value": "oscar:organization:6415"
+                  }
+                ],
+                "name": "Fondation Exemple"
+              },
+              "position": "funder"
+            }
+          ],
+          "application": {
+            "identifiers": [
+              {
+                "type": "oscar",
+                "value": "oscar:activity:3002:application"
+              }
+            ],
+            "status": "accepted",
+            "addressees": [
+              {
+                "organisation": {
+                  "entity": "organisation",
+                  "identifiers": [
+                    {
+                      "type": "oscar",
+                      "value": "oscar:organization:6415"
+                    }
+                  ],
+                  "name": "Fondation Exemple"
+                },
+                "position": "funder"
+              }
+            ],
+            "requesters": [
+              {
+                "agent": {
+                  "entity": "organisation",
+                  "identifiers": [
+                    {
+                      "type": "oscar",
+                      "value": "oscar:organization:6412"
+                    },
+                    {
+                      "type": "siret",
+                      "value": "12345678900011"
+                    },
+                    {
+                      "type": "uai",
+                      "value": "0999999X"
+                    }
+                  ],
+                  "name": "Université Exemple",
+                  "short_name": "Univ. Exemple",
+                  "country_code": "FR",
+                  "city": "LYON"
+                },
+                "position": "beneficiary"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+</details>
+
+##### Additional considerations
+
+* **Full state, not deltas.** Each message carries the current state of the whole project subgraph. A part,
+  contribution or funding absent from an `updated` message has been removed at the source.
+* **Identity.** Every entity carries exactly one identifier of type `oscar` (the Oscar key, e.g.
+  `oscar:project:1042`), stable across runs. Like `local`, it is unique within one source only. Other identifiers
+  are passed through from COA unchanged; `vat` and `duns` are new organisation identifier types for IKG.
+* **Persons and organisations are embedded** in every message that refers to them, as source entities: matching them
+  with the people and structures of the graph is the consumer's job. A renamed organisation re-emits all its projects.
+* **Fundings and applications.** COA's funding is split into a funding and its application. The application status
+  is derived from the funding status (`planned` → `in_preparation`, `requested` → `submitted`, `not_granted` →
+  `rejected`, otherwise `accepted`). Funders are always application `addressees`, and funding `providers` once the
+  funding is effective (`granted`, `ongoing`, `completed`, `terminated`). Project status is independent: an `aborted`
+  project may have an accepted funding.
+* **Contributions.** One contribution per Oscar row. Consortium organisations (coordinator, beneficiary, partners,
+  subcontractors) are application requesters, and project contributions too once the funding is effective. A person
+  `requester` of a funding is the principal investigator who requested it, who may differ from the current
+  principal investigator.
+* **Names** are tagged `und` (undetermined language): Oscar does not record the language. When Oscar has no name, the
+  acronym, then the code, then the `oscar` key is used.
+* **Descriptions.** `public_description` may be displayed; `internal_description` must never be shown publicly;
+  `generated_description` is an LLM summary. Oscar's own description, its labels, planned hours and any document
+  are never emitted.
+* Optional scalar fields without a value are omitted; lists are always present, possibly empty.
 
 ---
 

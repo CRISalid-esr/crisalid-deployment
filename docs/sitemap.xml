@@ -18,7 +18,7 @@
   </url>
   <url>
     <loc>https://docs.crisalid.org/map/message_catalog.html</loc>
-    <lastmod>2026-09-15T07:36:01.645Z</lastmod>
+    <lastmod>2026-12-22T08:50:12.472Z</lastmod>
   </url>
   <url>
     <loc>https://docs.crisalid.org/map/harvesting.html</loc>
@@ -45,43 +45,39 @@
     <lastmod>2026-11-13T07:59:59.255Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.crisalid.org/directories/people.html</loc>
-    <lastmod>2026-09-15T07:36:01.531Z</lastmod>
+    <loc>https://docs.crisalid.org/directories/projects.html</loc>
+    <lastmod>2026-12-22T08:50:30.242Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.crisalid.org/dev/step-by-step.html</loc>
-    <lastmod>2026-12-20T08:34:14.188Z</lastmod>
+    <loc>https://docs.crisalid.org/dev/upgrading.html</loc>
+    <lastmod>2026-12-20T08:45:43.642Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.crisalid.org/dev/local-tls.html</loc>
+    <loc>https://docs.crisalid.org/dev/manual_installation.html</loc>
+    <lastmod>2026-09-15T07:36:01.530Z</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.crisalid.org/dev/index.html</loc>
+    <lastmod>2026-09-15T07:36:01.530Z</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.crisalid.org/dev/docker-compose.html</loc>
+    <lastmod>2026-12-22T08:49:32.443Z</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.crisalid.org/dev/backup-restore-with-dc.html</loc>
+    <lastmod>2026-09-15T07:36:01.529Z</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.crisalid.org/ai/sorbobot.html</loc>
     <lastmod>2026-11-13T07:59:59.232Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.crisalid.org/dev/export-kc-realm.html</loc>
-    <lastmod>2026-11-30T14:12:51.817Z</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.crisalid.org/dev/dev-backend.html</loc>
-    <lastmod>2026-12-18T07:30:35.563Z</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.crisalid.org/ai/using-skills.html</loc>
-    <lastmod>2026-11-13T07:59:59.232Z</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.crisalid.org/ai/security.html</loc>
-    <lastmod>2026-11-30T14:12:51.816Z</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.crisalid.org/ai/index.html</loc>
+    <loc>https://docs.crisalid.org/ai/local-workstation.html</loc>
     <lastmod>2026-11-13T07:59:59.231Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.crisalid.org/ai/embeddings.html</loc>
-    <lastmod>2026-11-12T06:19:35.222Z</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.crisalid.org/ai/configuring-openwebui.html</loc>
+    <loc>https://docs.crisalid.org/ai/horizon-europe.html</loc>
     <lastmod>2026-11-13T07:59:59.231Z</lastmod>
   </url>
   <url>
@@ -89,36 +85,44 @@
     <lastmod>2026-11-30T14:12:51.815Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.crisalid.org/ai/horizon-europe.html</loc>
+    <loc>https://docs.crisalid.org/ai/configuring-openwebui.html</loc>
     <lastmod>2026-11-13T07:59:59.231Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.crisalid.org/ai/local-workstation.html</loc>
+    <loc>https://docs.crisalid.org/ai/embeddings.html</loc>
+    <lastmod>2026-11-12T06:19:35.222Z</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.crisalid.org/ai/index.html</loc>
     <lastmod>2026-11-13T07:59:59.231Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.crisalid.org/ai/sorbobot.html</loc>
+    <loc>https://docs.crisalid.org/ai/security.html</loc>
+    <lastmod>2026-11-30T14:12:51.816Z</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.crisalid.org/ai/using-skills.html</loc>
     <lastmod>2026-11-13T07:59:59.232Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.crisalid.org/dev/backup-restore-with-dc.html</loc>
-    <lastmod>2026-09-15T07:36:01.529Z</lastmod>
+    <loc>https://docs.crisalid.org/dev/dev-backend.html</loc>
+    <lastmod>2026-12-20T08:45:43.641Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.crisalid.org/dev/docker-compose.html</loc>
-    <lastmod>2026-12-20T08:31:13.828Z</lastmod>
+    <loc>https://docs.crisalid.org/dev/export-kc-realm.html</loc>
+    <lastmod>2026-11-30T14:12:51.817Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.crisalid.org/dev/index.html</loc>
-    <lastmod>2026-09-15T07:36:01.530Z</lastmod>
+    <loc>https://docs.crisalid.org/dev/local-tls.html</loc>
+    <lastmod>2026-11-13T07:59:59.232Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.crisalid.org/dev/manual_installation.html</loc>
-    <lastmod>2026-09-15T07:36:01.530Z</lastmod>
+    <loc>https://docs.crisalid.org/dev/step-by-step.html</loc>
+    <lastmod>2026-12-20T08:45:43.642Z</lastmod>
   </url>
   <url>
-    <loc>https://docs.crisalid.org/dev/upgrading.html</loc>
-    <lastmod>2026-12-20T08:38:36.246Z</lastmod>
+    <loc>https://docs.crisalid.org/directories/people.html</loc>
+    <lastmod>2026-09-15T07:36:01.531Z</lastmod>
   </url>
   <url>
     <loc>https://docs.crisalid.org/directories/structures.html</loc>

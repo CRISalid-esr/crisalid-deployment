@@ -1,0 +1,69 @@
+---
+title: "Research Projects Data"
+---
+
+Research projects — with their work packages, participants, partner organisations and fundings — can be fed into
+the knowledge graph from Oscar, the contract and project management
+application developed by the University of Caen.
+
+> ℹ️ This integration is in progress. CRISalid directory bridge already produces the project messages; the IKG
+> consumer that writes them into the graph is under development.
+
+## How it works
+
+Two components sit between Oscar and the graph:
+
+```text
+Oscar  -->  crisalid-oscar-adapter (COA)  -->  COA database  -->  CDB load_oscar_projects  -->  directory exchange  -->  IKG
+            extracts and normalises            schema coa         read-only, Redis versioning    projects_event
+```
+
+* [crisalid-oscar-adapter](https://github.com/CRISalid-esr/crisalid-oscar-adapter) (COA) reads Oscar and writes a
+  normalised, versioned model into its own PostgreSQL database (schema `coa`). It may also produce LLM summaries of
+  the project documents; the documents themselves never leave the Oscar server.
+* The `load_oscar_projects` DAG of [CRISalid directory bridge](https://github.com/CRISalid-esr/crisalid-directory-bridge)
+  reads that database, read-only, and broadcasts one message per project on the `directory` exchange, with the same
+  created / updated / unchanged / deleted logic as people and structures.
+
+## Configuration
+
+In the root `docker/.env`, set the URL of the COA database, with a read-only role, then re-run
+`./docker/configure_cdb.sh`:
+
+```env
+COA_DATABASE_URL=postgresql://coa_reader:my-password@coa-db-host:5432/coa
+```
+
+* The host must be reachable from the CDB containers.
+* Special characters of the password must be URL-encoded.
+* The DAG checks the COA model version at each run and fails on a version it was not written for (currently
+  `0.3.x`): upgrade CDB and COA together.
+* Like the other `load_*` DAGs, `load_oscar_projects` has no schedule: trigger it from the Airflow UI, the CLI or the
+  REST API.
+
+## What is sent to the graph
+
+Each message carries one top-level project and its whole subgraph:
+
+| Message part | Content |
+|---|---|
+| project, `parts` | name, acronym, code, status, dates, subjects (ERC, local, keywords), descriptions; work packages and tasks nested recursively |
+| `contributions` | participants (principal investigators, members, managers) and organisations (host and managing structures, consortium members of granted fundings), with their role |
+| `fundings` | each Oscar activity: status, dates, amount, Oscar number and grant number |
+| `fundings[].application` | the funding application: status derived from the funding status, funders as addressees, requesting principal investigators and consortium organisations as requesters |
+
+Persons and organisations are embedded with their identifiers (Oscar key, login, eppn, ORCID, UAI, RNSR, SIRET, …),
+so that IKG can match them with the people and structures already in the graph.
+
+Never sent: Oscar documents and anything about them, Oscar's own description field, Oscar status and role labels,
+planned hours.
+
+The full format, field-by-field rules and examples are in the [message catalog](../map/message_catalog.qmd), section
+*Project events*.
+
+## Known limitations
+
+* No request date is available for funding applications.
+* Calls for proposals and their axes are not part of the model.
+* Project names carry the `und` (undetermined) language tag, as Oscar does not record their language.
+* An Oscar key is unique within one Oscar instance only.
