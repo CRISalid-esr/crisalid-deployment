@@ -1325,7 +1325,7 @@ Embedded entities:
                 "value": "200012345X"
               },
               {
-                "type": "uai",
+                "type": "local",
                 "value": "U990"
               }
             ],
