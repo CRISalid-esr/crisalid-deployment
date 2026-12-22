@@ -58,6 +58,7 @@ website:
           contents:
             - directories/structures.qmd
             - directories/people.qmd
+            - directories/projects.qmd
         - section: "Docker Compose"
           contents:
             - dev/index.qmd
