@@ -28,7 +28,7 @@ The CRISalid knowledge graph covers the **research sector** of a teaching and re
 
 The graph is actively expanding — planned and in-progress extensions include:
 
-- **Research projects** — integration of UniCaen's Oscar application and the Learning Planet Institute's Projects platform is currently underway
+- **Research projects** — UniCaen's Oscar application is integrated (see [Research projects data](../directories/projects.qmd)); integration of the Learning Planet Institute's Projects platform is underway
 - **PhD students** — ADUM integration
 - **Research activity**: events, editorial activity, science communication
 - **Teaching activities**

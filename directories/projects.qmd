@@ -6,9 +6,6 @@ Research projects — with their work packages, participants, partner organisati
 the knowledge graph from Oscar, the contract and project management
 application developed by the University of Caen.
 
-> ℹ️ This integration is in progress. CRISalid directory bridge already produces the project messages; the IKG
-> consumer that writes them into the graph is under development.
-
 ## How it works
 
 Two components sit between Oscar and the graph:
@@ -61,9 +58,34 @@ planned hours.
 The full format, field-by-field rules and examples are in the [message catalog](../map/message_catalog.qmd), section
 *Project events*.
 
+## In the graph
+
+IKG reads the messages from its `crisalid-ikg-projects-batch` queue, with a single worker, and writes each project in
+one transaction. A message always carries the full state of the project: what it no longer contains is removed.
+
+* Nodes: `Project` (top-level project), `Project:WorkPackage` and `Project:Task` (parts, linked by `IS_PART_OF`),
+  `Contribution:ProjectContribution`, `Funding` and `FundingApplication`. Their `uid` is their Oscar key.
+* Names and descriptions are stored as literals of type `project_name` and `project_description`; they are embedded
+  like other texts when embeddings are enabled.
+* Parts, contributions, fundings and applications belong to their project and are deleted with it. Persons,
+  structures, authority organisations, literals and identifiers are shared and never deleted.
+
+Persons and organisations are matched with the graph as follows:
+
+* A person with a `local` identifier or an eppn is an internal person of the institution; an organisation with a
+  `local` identifier is one of its structures. If none is found in the graph, the agent is skipped.
+* Other persons are matched through their identifiers (ORCID, IdRef, …) with known persons; if none matches, an
+  external person is created.
+* Other organisations are matched with authority organisations through their identifiers (UAI, RNSR, SIRET, ROR, …).
+
+A skipped agent is logged as an error, with the project and the role, and the project is written without it. The next
+message about the project retries it, even if nothing changed in Oscar.
+
 ## Known limitations
 
 * No request date is available for funding applications.
 * Calls for proposals and their axes are not part of the model.
 * Project names carry the `und` (undetermined) language tag, as Oscar does not record their language.
 * An Oscar key is unique within one Oscar instance only.
+* IKG stores all description types, `internal` included: applications that expose the graph must filter them if
+  needed.
