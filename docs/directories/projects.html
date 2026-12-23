@@ -578,6 +578,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#how-it-works" id="toc-how-it-works" class="nav-link active" data-scroll-target="#how-it-works">How it works</a></li>
   <li><a href="#configuration" id="toc-configuration" class="nav-link" data-scroll-target="#configuration">Configuration</a></li>
   <li><a href="#what-is-sent-to-the-graph" id="toc-what-is-sent-to-the-graph" class="nav-link" data-scroll-target="#what-is-sent-to-the-graph">What is sent to the graph</a></li>
+  <li><a href="#in-the-graph" id="toc-in-the-graph" class="nav-link" data-scroll-target="#in-the-graph">In the graph</a></li>
   <li><a href="#known-limitations" id="toc-known-limitations" class="nav-link" data-scroll-target="#known-limitations">Known limitations</a></li>
   </ul>
 </nav>
@@ -609,9 +610,6 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>Research projects — with their work packages, participants, partner organisations and fundings — can be fed into the knowledge graph from Oscar, the contract and project management application developed by the University of Caen.</p>
-<blockquote class="blockquote">
-<p>ℹ️ This integration is in progress. CRISalid directory bridge already produces the project messages; the IKG consumer that writes them into the graph is under development.</p>
-</blockquote>
 <section id="how-it-works" class="level2">
 <h2 class="anchored" data-anchor-id="how-it-works">How it works</h2>
 <p>Two components sit between Oscar and the graph:</p>
@@ -670,6 +668,22 @@ ul.task-list li input[type="checkbox"] {
 <p>Never sent: Oscar documents and anything about them, Oscar’s own description field, Oscar status and role labels, planned hours.</p>
 <p>The full format, field-by-field rules and examples are in the <a href="../map/message_catalog.html">message catalog</a>, section <em>Project events</em>.</p>
 </section>
+<section id="in-the-graph" class="level2">
+<h2 class="anchored" data-anchor-id="in-the-graph">In the graph</h2>
+<p>IKG reads the messages from its <code>crisalid-ikg-projects-batch</code> queue, with a single worker, and writes each project in one transaction. A message always carries the full state of the project: what it no longer contains is removed.</p>
+<ul>
+<li>Nodes: <code>Project</code> (top-level project), <code>Project:WorkPackage</code> and <code>Project:Task</code> (parts, linked by <code>IS_PART_OF</code>), <code>Contribution:ProjectContribution</code>, <code>Funding</code> and <code>FundingApplication</code>. Their <code>uid</code> is their Oscar key.</li>
+<li>Names and descriptions are stored as literals of type <code>project_name</code> and <code>project_description</code>; they are embedded like other texts when embeddings are enabled.</li>
+<li>Parts, contributions, fundings and applications belong to their project and are deleted with it. Persons, structures, authority organisations, literals and identifiers are shared and never deleted.</li>
+</ul>
+<p>Persons and organisations are matched with the graph as follows:</p>
+<ul>
+<li>A person with a <code>local</code> identifier or an eppn is an internal person of the institution; an organisation with a <code>local</code> identifier is one of its structures. If none is found in the graph, the agent is skipped.</li>
+<li>Other persons are matched through their identifiers (ORCID, IdRef, …) with known persons; if none matches, an external person is created.</li>
+<li>Other organisations are matched with authority organisations through their identifiers (UAI, RNSR, SIRET, ROR, …).</li>
+</ul>
+<p>A skipped agent is logged as an error, with the project and the role, and the project is written without it. The next message about the project retries it, even if nothing changed in Oscar.</p>
+</section>
 <section id="known-limitations" class="level2">
 <h2 class="anchored" data-anchor-id="known-limitations">Known limitations</h2>
 <ul>
@@ -677,6 +691,7 @@ ul.task-list li input[type="checkbox"] {
 <li>Calls for proposals and their axes are not part of the model.</li>
 <li>Project names carry the <code>und</code> (undetermined) language tag, as Oscar does not record their language.</li>
 <li>An Oscar key is unique within one Oscar instance only.</li>
+<li>IKG stores all description types, <code>internal</code> included: applications that expose the graph must filter them if needed.</li>
 </ul>
 
 

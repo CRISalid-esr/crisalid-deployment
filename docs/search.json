@@ -453,7 +453,7 @@
     "href": "directories/projects.html#known-limitations",
     "title": "Research Projects Data",
     "section": "Known limitations",
-    "text": "Known limitations\n\nNo request date is available for funding applications.\nCalls for proposals and their axes are not part of the model.\nProject names carry the und (undetermined) language tag, as Oscar does not record their language.\nAn Oscar key is unique within one Oscar instance only.",
+    "text": "Known limitations\n\nNo request date is available for funding applications.\nCalls for proposals and their axes are not part of the model.\nProject names carry the und (undetermined) language tag, as Oscar does not record their language.\nAn Oscar key is unique within one Oscar instance only.\nIKG stores all description types, internal included: applications that expose the graph must filter them if needed.",
     "crumbs": [
       "Institutional Directories",
       "Research Projects Data"
@@ -2018,6 +2018,17 @@
     "crumbs": [
       "Keycloak",
       "IdP"
+    ]
+  },
+  {
+    "objectID": "directories/projects.html#in-the-graph",
+    "href": "directories/projects.html#in-the-graph",
+    "title": "Research Projects Data",
+    "section": "In the graph",
+    "text": "In the graph\nIKG reads the messages from its crisalid-ikg-projects-batch queue, with a single worker, and writes each project in one transaction. A message always carries the full state of the project: what it no longer contains is removed.\n\nNodes: Project (top-level project), Project:WorkPackage and Project:Task (parts, linked by IS_PART_OF), Contribution:ProjectContribution, Funding and FundingApplication. Their uid is their Oscar key.\nNames and descriptions are stored as literals of type project_name and project_description; they are embedded like other texts when embeddings are enabled.\nParts, contributions, fundings and applications belong to their project and are deleted with it. Persons, structures, authority organisations, literals and identifiers are shared and never deleted.\n\nPersons and organisations are matched with the graph as follows:\n\nA person with a local identifier or an eppn is an internal person of the institution; an organisation with a local identifier is one of its structures. If none is found in the graph, the agent is skipped.\nOther persons are matched through their identifiers (ORCID, IdRef, …) with known persons; if none matches, an external person is created.\nOther organisations are matched with authority organisations through their identifiers (UAI, RNSR, SIRET, ROR, …).\n\nA skipped agent is logged as an error, with the project and the role, and the project is written without it. The next message about the project retries it, even if nothing changed in Oscar.",
+    "crumbs": [
+      "Institutional Directories",
+      "Research Projects Data"
     ]
   }
 ]
