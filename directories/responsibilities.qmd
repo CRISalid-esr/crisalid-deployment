@@ -1,0 +1,175 @@
+---
+title: "Responsibilities"
+---
+
+A responsibility is a **position** held by a **person** in an **organization**, over an optional period: the director of a
+research unit, a vice-president of the university, the functional administrator of a faculty. Responsibilities are
+stored in the knowledge graph.
+
+For now, they are managed with the command line of IKG, described below. This is a short-term solution: they will
+then be loaded by Airflow DAGs of the [CRISalid directory bridge](https://github.com/CRISalid-esr/crisalid-directory-bridge),
+from LDAP and CSV files, and later come from CRISalid Labo.
+
+::: {.callout-warning}
+## A responsibility gives access to restricted data
+Whatever its position, a current responsibility gives access to the restricted data of the organization, of its
+sub-structures and of their members. For research projects, this means the data that is not public: projects in
+preparation or aborted, pending or refused funding applications, amounts, internal descriptions (see
+[Project data](../ai/security.qmd#project-data)). This is intended, and also applies to `TECH_ADMIN` and `FUNC_ADMIN`.
+Choose the organization accordingly: a responsibility on the
+university covers everything below it.
+:::
+
+## Positions
+
+Generic positions come from the French national nomenclature of administrative functions, `N_FONCTION_ADMINISTRATIVE`,
+published in the BCN (*Base centrale des nomenclatures*) of the ministry, as extended by SupAnn, the LDAP schema of French
+higher education (see the [SupAnn nomenclatures](https://services.renater.fr/documentation/supann/nomenclatures-proposees)).
+SupAnn directories hold these codes in the `supannRoleGenerique` and `supannRoleEntite` attributes, with a prefix: `D30` in
+CRISalid is `{SUPANN}D30` in the directory.
+
+IKG ships the part of this nomenclature that is useful to a university, with French and English labels, and two
+positions of its own, `TECH_ADMIN` and `FUNC_ADMIN`. This list is closed: an institution cannot add generic codes, but can
+define [local positions](#local-positions-and-labels) under them. Each position applies to certain kinds of
+organizations only; IKG refuses the others.
+
+| Code | Position | Organizations |
+|---|---|---|
+| `P00` | President | institution |
+| `P10` | Vice-President | institution |
+| `P50` | Secretary General | institution |
+| `P51` | Deputy Secretary General | institution |
+| `P70` | Administrator | institution |
+| `P71` | Interim Administrator | institution |
+| `D30` | Director | institution, institution subdivision, doctoral school, unit |
+| `D35` | Dean | institution subdivision |
+| `J60` | Deputy Director | institution, institution subdivision, doctoral school, unit |
+| `F10` | Head of Service | unit |
+| `J61` | Deputy Head of Service | unit |
+| `R00` | Head | unit, unit subdivision, team |
+| `R40` | Administrative Manager | institution subdivision, doctoral school, unit |
+| `H40` | Mission Officer | all |
+| `TECH_ADMIN` | Technical Administrator | all |
+| `FUNC_ADMIN` | Functional Administrator | all |
+
+`TECH_ADMIN` and `FUNC_ADMIN` have no national code: they are specific to CRISalid, and belong to the `access_control`
+category. All the others are in the `organizational` category.
+
+## Local positions and labels
+
+An institution can add its own positions under a generic code, and replace the labels of the generic positions. This
+is optional.
+
+1. From `docker/`, copy the sample file and edit it:
+
+   ```bash
+   cp ikg/config/responsibilities.sample.yaml ikg/config/responsibilities.yaml
+   ```
+
+   ```yaml
+   positions:
+     # a local position, under a generic code
+     - generic_code: P10
+       local_code: VP_RECHERCHE
+       labels:
+         fr: "Vice-président·e Recherche"
+         en: "Vice-President for Research"
+     # other labels for a generic position: they replace all its default labels
+     - generic_code: D30
+       labels:
+         fr: "Directeur ou directrice"
+         en: "Director"
+   ```
+
+2. In `docker/ikg/.env`, give its path **inside the container** (`docker/ikg/config` is mounted read-only on `/config`):
+
+   ```env
+   RESPONSIBILITIES_CONFIG_FILE=/config/responsibilities.yaml
+   ```
+
+3. Recreate the IKG container with `docker compose … up -d crisalid-ikg` and your usual `-f` and `--profile` options.
+
+4. Apply the file to the graph:
+
+   ```bash
+   docker compose exec crisalid-ikg python -m app.cli responsibilities positions refresh
+   ```
+
+The code of a local position is `<generic_code>/<local_code>`, e.g. `P10/VP_RECHERCHE`. It applies to the same
+organizations as its generic code. `local_code` cannot contain `/`, and each position needs at least one label.
+
+IKG loads the positions at startup **only if the graph has none**. Run `positions refresh` after each change to the
+file, and after an upgrade of IKG that adds generic codes. The command creates the missing positions and aligns the
+labels of the others. It never deletes a position, and sends no event: applications see new labels with the next event
+of each person or organization.
+
+## Managing responsibilities
+
+Run the commands from `docker/`, with your usual `-f` and `--profile` options. `--help` lists the options of each
+command.
+
+### Find the person and the organization
+
+```bash
+docker compose exec crisalid-ikg python -m app.cli people find --name "doe"
+docker compose exec crisalid-ikg python -m app.cli structures find --name "histoire" --type ResearchUnit
+docker compose exec crisalid-ikg python -m app.cli responsibilities positions list
+```
+
+Only internal persons and organizations of the institution can be used, not external ones.
+
+### Create
+
+```bash
+docker compose exec crisalid-ikg python -m app.cli responsibilities create \
+  --person-uid local-jdoe \
+  --organization-uid local-U123 \
+  --position D30 \
+  --start 2025-01-01
+```
+
+The command prints the UID of the responsibility.
+
+* `--start` and `--end` are optional and inclusive.
+* `--person-identifier` and `--organization-identifier` accept an identifier instead of a UID, e.g. `local:U123`.
+* `--label "fr:Direction par intérim"` gives this responsibility its own label, which takes precedence over those of
+  the position.
+
+### List and show
+
+```bash
+docker compose exec crisalid-ikg python -m app.cli responsibilities list --person-uid local-jdoe
+docker compose exec crisalid-ikg python -m app.cli responsibilities list --category access_control --current
+docker compose exec crisalid-ikg python -m app.cli responsibilities show UID
+```
+
+### End, change or delete
+
+```bash
+# End of a mandate
+docker compose exec crisalid-ikg python -m app.cli responsibilities update UID --end 2026-08-31
+
+# Created by mistake
+docker compose exec crisalid-ikg python -m app.cli responsibilities delete UID
+```
+
+Use `update --end` when a mandate ends, so that its history is kept. Use `delete` for mistakes only.
+
+### Exit status
+
+| Status | Meaning |
+|---|---|
+| `0` | Done |
+| `1` | Refused: nothing is written and the reason is printed |
+| `2` | Written, but an event could not be sent. **Do not run `create` again**: run the `dispatch-event` commands that are printed |
+
+Failures that the RabbitMQ publisher only logs do not change the exit status: check the logs of IKG if an application
+does not receive a change.
+
+## Events
+
+Each creation, change or deletion sends an `updated` event for the person and one for the organization, in interactive
+mode. Their `responsibilities` list is described in the [message catalog](../map/message_catalog.qmd#responsibilities-in-events).
+
+No event is sent when a responsibility starts or ends by the passing of time: applications must check the dates
+themselves.

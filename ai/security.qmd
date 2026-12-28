@@ -69,7 +69,7 @@ Access to research projects is restricted. The project tools of the `crisalid-re
 
 | Access | Who | What is shown |
 |---|---|---|
-| `full` | participants in the project, and people who currently hold a responsibility in a structure that takes part in it, or one of whose members does. A responsibility also covers the sub-structures. | all the project data |
+| `full` | participants in the project, and people who currently hold a responsibility in a structure that takes part in it, or one of whose members does. A responsibility also covers the sub-structures. Every position counts, `TECH_ADMIN` and `FUNC_ADMIN` included (see [Responsibilities](../directories/responsibilities.qmd)). | all the project data |
 | `public` | everybody else, service accounts included | projects awaiting start, ongoing or completed, with their public descriptions and their granted, ongoing or completed fundings. Never the amounts, the local funding identifiers, the funding applications or the participants tied to a hidden funding. |
 
 ::: {.callout-warning}
