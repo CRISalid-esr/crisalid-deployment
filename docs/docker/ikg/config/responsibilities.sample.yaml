@@ -1,0 +1,16 @@
+# Local responsibility positions and labels of the institution.
+# Copy to responsibilities.yaml, then set in ikg/.env:
+#   RESPONSIBILITIES_CONFIG_FILE=/config/responsibilities.yaml
+# See https://docs.crisalid.org/directories/responsibilities.html
+positions:
+  # A local position, under a generic code: its code is P10/VP_RECHERCHE
+  - generic_code: P10
+    local_code: VP_RECHERCHE
+    labels:
+      fr: "Vice-président·e Recherche"
+      en: "Vice-President for Research"
+  # Other labels for a generic position: they replace all its default labels
+  - generic_code: D30
+    labels:
+      fr: "Directeur ou directrice"
+      en: "Director"

@@ -203,6 +203,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="dropdown-item" href="../directories/projects.html">
  <span class="dropdown-text">Research Projects Data</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../directories/responsibilities.html">
+ <span class="dropdown-text">Responsibilities</span></a>
+  </li>  
         <li><hr class="dropdown-divider"></li>
         <li class="dropdown-header">Docker Compose</li>
         <li>
@@ -573,11 +577,6 @@ No RBAC in Neo4j Community Edition
 <h3 class="anchored" data-anchor-id="project-data">Project data</h3>
 <p>Access to research projects is restricted. The project tools of the <code>crisalid-restricted</code> toolset control it inside their Cypher queries, from the username of the token. Each person has one of two levels of access to a project:</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Access</th>
@@ -588,7 +587,7 @@ No RBAC in Neo4j Community Edition
 <tbody>
 <tr class="odd">
 <td><code>full</code></td>
-<td>participants in the project, and people who currently hold a responsibility in a structure that takes part in it, or one of whose members does. A responsibility also covers the sub-structures.</td>
+<td>participants in the project, and people who currently hold a responsibility in a structure that takes part in it, or one of whose members does. A responsibility also covers the sub-structures. Every position counts, <code>TECH_ADMIN</code> and <code>FUNC_ADMIN</code> included (see <a href="../directories/responsibilities.html">Responsibilities</a>).</td>
 <td>all the project data</td>
 </tr>
 <tr class="even">
