@@ -556,33 +556,30 @@ Recommended LLMs
 <h3 class="anchored" data-anchor-id="the-tools-layer">🛠️ The tools layer</h3>
 <p>The <a href="https://github.com/CRISalid-esr/crisalid-ai-skills">crisalid-ai-skills</a> repository brings together the tool technologies that enable access to the graph, whether via MCP, skills, or non-standard approaches.</p>
 <p>The current implementation uses the <a href="https://neo4j.com/labs/genai-ecosystem/mcp-toolbox/">Neo4j MCP Toolbox</a> (<a href="https://mcp-toolbox.dev/documentation/introduction/">documentation</a>).</p>
-<p>Three toolsets are available:</p>
+<p>The tools are grouped into three toolsets:</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Toolset</th>
-<th>Description</th>
+<th>What it allows</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>crisalid-restricted</code></td>
-<td>A small set of tools with pre-prepared Cypher queries</td>
+<td>Asking the graph pre-prepared questions about people, publications, subjects, structures and research projects. Access to restricted data is <a href="../ai/security.html#project-data">controlled</a>.</td>
 </tr>
 <tr class="even">
 <td><code>crisalid-unrestricted</code></td>
-<td>All of the above, plus the ability to execute any read-only Cypher query</td>
+<td>The same questions, plus any read-only Cypher query, which bypasses access control</td>
 </tr>
 <tr class="odd">
 <td><code>sorbobot</code></td>
-<td>The curated research-expertise tools (OpenAlex topics, experts, publications) used by the SorboBot agent</td>
+<td>The pre-prepared questions the SorboBot agent needs to find experts on a subject</td>
 </tr>
 </tbody>
 </table>
+<p>See <a href="../ai/using-skills.html">Using CRISalid AI Skills</a> for what each toolset covers.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">

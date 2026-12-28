@@ -18,6 +18,10 @@ This page covers the manual configuration steps required in OpenWebUI after the 
 
 By default, OpenWebUI ships with local account creation disabled (`ENABLE_SIGNUP=false`). Keycloak acts as a single OIDC endpoint that can broker any identity provider — institutional CAS SSO, SAML2 federation (e.g. Renater), ORCID, or any other — without requiring a separate OpenWebUI password.
 
+::: {.callout-warning}
+Before brokering an identity provider that lets people of other institutions sign in, such as a federation, read [Project data](security.qmd#project-data): the tools of the graph assume that every username belongs to your institution.
+:::
+
 Keycloak SSO is not only a convenience here: the access token obtained at login is what OpenWebUI forwards to the CRISalid Agents chat API with every chat request (see [Connections](#connections) below). Without SSO, the agents are not reachable.
 
 ### Keycloak client setup

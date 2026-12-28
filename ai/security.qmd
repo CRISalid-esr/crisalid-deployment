@@ -38,7 +38,12 @@ Neo4j is secured by a **username and password**, configured in `docker/neo4j/.en
 ## No RBAC in Neo4j Community Edition
 Neo4j Community Edition does not support role-based access control (RBAC). All authenticated users have the same level of access to the graph. For fine-grained access control, the Enterprise Edition is required.
 
-In a Community Edition deployment, the choice of toolset (`crisalid-restricted` or `sorbobot`, pre-prepared queries only, vs `crisalid-unrestricted`) is the primary access control mechanism — see [the tools layer](#the-tools-layer-neo4j-mcp) below.
+The graph holds data with restricted access, such as [research projects](#project-data). In a Community Edition deployment, access to it is controlled by the tools, not by the database:
+
+- the pre-prepared queries of `crisalid-restricted` check the rights of the signed-in person before returning restricted data;
+- `crisalid-unrestricted` **bypasses this access control**: its `execute-cypher-readonly` tool can read the whole graph. Reserve it for agents whose users may see everything.
+
+See [the tools layer](#the-tools-layer-neo4j-mcp) below.
 :::
 
 In production, avoid storing the Neo4j password in plain-text `.env` files. Use a sovereign secret management solution such as [HashiCorp Vault](https://www.vaultproject.io/).
@@ -54,9 +59,28 @@ Every tool of the served toolsets (`crisalid-restricted`, `sorbobot`, …) is ma
 - the token **exchanged** by the chat API from a user token (interactive use): it carries the person's `sub`, `preferred_username` and `email`;
 - the **service account** token of the `crisalid-agents` client (`client_credentials` grant), used by the batch entry points only (`crisalid-agents-batch`, e.g. the Topic-to-Researcher Match), where there is no person.
 
-The identity is used through **authenticated parameters**: a tool such as `get-current-person` has no LLM-visible parameter; the toolbox binds its `username` parameter to the `preferred_username` claim of the token and hides it from the tool manifest. The LLM cannot supply or alter it, and the conversation cannot either — "my publications" is resolved server-side from the token, never from text. Tools about a person keep their explicit `person_uid` parameter; the agents call `get-current-person` first for "me"/"my" questions.
+The identity is used through **authenticated parameters**: a tool such as `get-current-person` has no LLM-visible parameter; the toolbox fills its `username` parameter from the `preferred_username` claim of the token, whatever the caller sends. The toolbox SDKs, used by the CRISalid agents, hide it from the LLM; other MCP clients see it in the tool list, but a value they send is ignored. The LLM cannot supply or alter it, and the conversation cannot either — "my publications" is resolved server-side from the token, never from text. Tools about a person keep their explicit `person_uid` parameter; the agents call `get-current-person` first for "me"/"my" questions.
 
 The toolbox is reachable with a token obtained through the chat API only: the client applications' own tokens (audience `crisalid-agents`) are rejected, and the toolbox is not opened to arbitrary MCP clients. Port 5000 is **not exposed on the host** — it is only reachable inside the Docker network. See the [local workstation](local-workstation.qmd) page if you need to access it from outside the stack, and [Using CRISalid AI Skills](using-skills.qmd) for clients of your own (each one needs a Keycloak client whose tokens carry the `crisalid-graph-mcp` audience).
+
+### Project data
+
+Access to research projects is restricted. The project tools of the `crisalid-restricted` toolset control it inside their Cypher queries, from the username of the token. Each person has one of two levels of access to a project:
+
+| Access | Who | What is shown |
+|---|---|---|
+| `full` | participants in the project, and people who currently hold a responsibility in a structure that takes part in it, or one of whose members does. A responsibility also covers the sub-structures. | all the project data |
+| `public` | everybody else, service accounts included | projects awaiting start, ongoing or completed, with their public descriptions and their granted, ongoing or completed fundings. Never the amounts, the local funding identifiers, the funding applications or the participants tied to a hidden funding. |
+
+::: {.callout-warning}
+## Only people of the institution may sign in
+The tools drop the domain of the username: `login@domain` is matched with the `local` identifier `login` of the graph. If people of other institutions can sign in to the realm, for example through an identity federation such as Renater, `jdoe@other.example` is taken for the local `jdoe`, and gets their access to projects. Do not serve the project tools on such a realm, unless the usernames of external people cannot match a local login.
+:::
+
+::: {.callout-warning}
+## `crisalid-unrestricted` bypasses this access control
+With `execute-cypher-readonly`, any user of the agent can read every project, funding and description. Set `CRISALID_MCP_TOOLBOX_TOOLSET=crisalid-restricted` in `docker/crisalid-agents/.env` for agents open to ordinary users.
+:::
 
 ---
 

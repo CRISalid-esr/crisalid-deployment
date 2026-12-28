@@ -455,7 +455,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#the-graph-layer-neo4j" id="toc-the-graph-layer-neo4j" class="nav-link active" data-scroll-target="#the-graph-layer-neo4j">🕸️ The graph layer — Neo4j</a></li>
-  <li><a href="#the-tools-layer-neo4j-mcp" id="toc-the-tools-layer-neo4j-mcp" class="nav-link" data-scroll-target="#the-tools-layer-neo4j-mcp">🛠️ The tools layer — Neo4j MCP</a></li>
+  <li><a href="#the-tools-layer-neo4j-mcp" id="toc-the-tools-layer-neo4j-mcp" class="nav-link" data-scroll-target="#the-tools-layer-neo4j-mcp">🛠️ The tools layer — Neo4j MCP</a>
+  <ul class="collapse">
+  <li><a href="#project-data" id="toc-project-data" class="nav-link" data-scroll-target="#project-data">Project data</a></li>
+  </ul></li>
   <li><a href="#the-agent-layer-crisalid-agents-chat-api" id="toc-the-agent-layer-crisalid-agents-chat-api" class="nav-link" data-scroll-target="#the-agent-layer-crisalid-agents-chat-api">🤖 The agent layer — Crisalid Agents (chat API)</a>
   <ul class="collapse">
   <li><a href="#inbound-the-users-token" id="toc-inbound-the-users-token" class="nav-link" data-scroll-target="#inbound-the-users-token">Inbound: the user’s token</a></li>
@@ -545,7 +548,12 @@ No RBAC in Neo4j Community Edition
 </div>
 <div class="callout-body-container callout-body">
 <p>Neo4j Community Edition does not support role-based access control (RBAC). All authenticated users have the same level of access to the graph. For fine-grained access control, the Enterprise Edition is required.</p>
-<p>In a Community Edition deployment, the choice of toolset (<code>crisalid-restricted</code> or <code>sorbobot</code>, pre-prepared queries only, vs <code>crisalid-unrestricted</code>) is the primary access control mechanism — see <a href="#the-tools-layer-neo4j-mcp">the tools layer</a> below.</p>
+<p>The graph holds data with restricted access, such as <a href="#project-data">research projects</a>. In a Community Edition deployment, access to it is controlled by the tools, not by the database:</p>
+<ul>
+<li>the pre-prepared queries of <code>crisalid-restricted</code> check the rights of the signed-in person before returning restricted data;</li>
+<li><code>crisalid-unrestricted</code> <strong>bypasses this access control</strong>: its <code>execute-cypher-readonly</code> tool can read the whole graph. Reserve it for agents whose users may see everything.</li>
+</ul>
+<p>See <a href="#the-tools-layer-neo4j-mcp">the tools layer</a> below.</p>
 </div>
 </div>
 <p>In production, avoid storing the Neo4j password in plain-text <code>.env</code> files. Use a sovereign secret management solution such as <a href="https://www.vaultproject.io/">HashiCorp Vault</a>.</p>
@@ -559,9 +567,65 @@ No RBAC in Neo4j Community Edition
 <li>the token <strong>exchanged</strong> by the chat API from a user token (interactive use): it carries the person’s <code>sub</code>, <code>preferred_username</code> and <code>email</code>;</li>
 <li>the <strong>service account</strong> token of the <code>crisalid-agents</code> client (<code>client_credentials</code> grant), used by the batch entry points only (<code>crisalid-agents-batch</code>, e.g.&nbsp;the Topic-to-Researcher Match), where there is no person.</li>
 </ul>
-<p>The identity is used through <strong>authenticated parameters</strong>: a tool such as <code>get-current-person</code> has no LLM-visible parameter; the toolbox binds its <code>username</code> parameter to the <code>preferred_username</code> claim of the token and hides it from the tool manifest. The LLM cannot supply or alter it, and the conversation cannot either — “my publications” is resolved server-side from the token, never from text. Tools about a person keep their explicit <code>person_uid</code> parameter; the agents call <code>get-current-person</code> first for “me”/“my” questions.</p>
+<p>The identity is used through <strong>authenticated parameters</strong>: a tool such as <code>get-current-person</code> has no LLM-visible parameter; the toolbox fills its <code>username</code> parameter from the <code>preferred_username</code> claim of the token, whatever the caller sends. The toolbox SDKs, used by the CRISalid agents, hide it from the LLM; other MCP clients see it in the tool list, but a value they send is ignored. The LLM cannot supply or alter it, and the conversation cannot either — “my publications” is resolved server-side from the token, never from text. Tools about a person keep their explicit <code>person_uid</code> parameter; the agents call <code>get-current-person</code> first for “me”/“my” questions.</p>
 <p>The toolbox is reachable with a token obtained through the chat API only: the client applications’ own tokens (audience <code>crisalid-agents</code>) are rejected, and the toolbox is not opened to arbitrary MCP clients. Port 5000 is <strong>not exposed on the host</strong> — it is only reachable inside the Docker network. See the <a href="../ai/local-workstation.html">local workstation</a> page if you need to access it from outside the stack, and <a href="../ai/using-skills.html">Using CRISalid AI Skills</a> for clients of your own (each one needs a Keycloak client whose tokens carry the <code>crisalid-graph-mcp</code> audience).</p>
+<section id="project-data" class="level3">
+<h3 class="anchored" data-anchor-id="project-data">Project data</h3>
+<p>Access to research projects is restricted. The project tools of the <code>crisalid-restricted</code> toolset control it inside their Cypher queries, from the username of the token. Each person has one of two levels of access to a project:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Access</th>
+<th>Who</th>
+<th>What is shown</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>full</code></td>
+<td>participants in the project, and people who currently hold a responsibility in a structure that takes part in it, or one of whose members does. A responsibility also covers the sub-structures.</td>
+<td>all the project data</td>
+</tr>
+<tr class="even">
+<td><code>public</code></td>
+<td>everybody else, service accounts included</td>
+<td>projects awaiting start, ongoing or completed, with their public descriptions and their granted, ongoing or completed fundings. Never the amounts, the local funding identifiers, the funding applications or the participants tied to a hidden funding.</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Only people of the institution may sign in
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The tools drop the domain of the username: <code>login@domain</code> is matched with the <code>local</code> identifier <code>login</code> of the graph. If people of other institutions can sign in to the realm, for example through an identity federation such as Renater, <code>jdoe@other.example</code> is taken for the local <code>jdoe</code>, and gets their access to projects. Do not serve the project tools on such a realm, unless the usernames of external people cannot match a local login.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<code>crisalid-unrestricted</code> bypasses this access control
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>With <code>execute-cypher-readonly</code>, any user of the agent can read every project, funding and description. Set <code>CRISALID_MCP_TOOLBOX_TOOLSET=crisalid-restricted</code> in <code>docker/crisalid-agents/.env</code> for agents open to ordinary users.</p>
+</div>
+</div>
 <hr>
+</section>
 </section>
 <section id="the-agent-layer-crisalid-agents-chat-api" class="level2">
 <h2 class="anchored" data-anchor-id="the-agent-layer-crisalid-agents-chat-api">🤖 The agent layer — Crisalid Agents (chat API)</h2>

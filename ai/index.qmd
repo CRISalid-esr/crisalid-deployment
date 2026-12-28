@@ -85,13 +85,15 @@ The [crisalid-ai-skills](https://github.com/CRISalid-esr/crisalid-ai-skills) rep
 
 The current implementation uses the [Neo4j MCP Toolbox](https://neo4j.com/labs/genai-ecosystem/mcp-toolbox/) ([documentation](https://mcp-toolbox.dev/documentation/introduction/)).
 
-Three toolsets are available:
+The tools are grouped into three toolsets:
 
-| Toolset | Description |
+| Toolset | What it allows |
 |---|---|
-| `crisalid-restricted` | A small set of tools with pre-prepared Cypher queries |
-| `crisalid-unrestricted` | All of the above, plus the ability to execute any read-only Cypher query |
-| `sorbobot` | The curated research-expertise tools (OpenAlex topics, experts, publications) used by the SorboBot agent |
+| `crisalid-restricted` | Asking the graph pre-prepared questions about people, publications, subjects, structures and research projects. Access to restricted data is [controlled](security.qmd#project-data). |
+| `crisalid-unrestricted` | The same questions, plus any read-only Cypher query, which bypasses access control |
+| `sorbobot` | The pre-prepared questions the SorboBot agent needs to find experts on a subject |
+
+See [Using CRISalid AI Skills](using-skills.qmd) for what each toolset covers.
 
 ::: {.callout-important}
 With **Neo4j Community Edition**, role-based access control (RBAC) is not available. The `crisalid-unrestricted` toolset is therefore a sensitive option that should be reserved for agents requiring elevated authorisation.
