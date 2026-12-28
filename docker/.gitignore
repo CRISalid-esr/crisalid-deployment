@@ -13,6 +13,7 @@ keycloak/config/crisalid-inst.json
 keycloak/realm-export/
 
 ikg/data/openalex
+ikg/config/responsibilities.yaml
 openwebui/data
 chat.json
 rbac.roles.yaml

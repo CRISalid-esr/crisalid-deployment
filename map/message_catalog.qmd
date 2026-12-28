@@ -2159,7 +2159,24 @@ structures (research units, support units, administrative units).
     "secondary_missions": [
       "research|scientific_services|administrative_services|teaching"
     ],
-    "external": false
+    "external": false,
+    "responsibilities": [
+      {
+        "uid": "<string>",
+        "start_date": "YYYY-MM-DD|null",
+        "end_date": "YYYY-MM-DD|null",
+        "source": "cli",
+        "position": {
+          "code": "<generic_code>|<generic_code>/<local_code>",
+          "generic_code": "<string>",
+          "local_code": "<string|null>",
+          "category": "organizational|access_control",
+          "labels": [{"value": "<string>", "language": "<language code>"}]
+        },
+        "labels": [{"value": "<string>", "language": "<language code>"}],
+        "person_uid": "<uid of the person>"
+      }
+    ]
   }
 }
 ```
@@ -2225,7 +2242,27 @@ structures (research units, support units, administrative units).
     "electronical_addresses": [],
     "main_mission": "research",
     "secondary_missions": [],
-    "external": false
+    "external": false,
+    "responsibilities": [
+      {
+        "uid": "7d0c2f0e-3a54-4c58-9b1e-5f2a86c1d9b3",
+        "start_date": "2025-01-01",
+        "end_date": null,
+        "source": "cli",
+        "position": {
+          "code": "D30",
+          "generic_code": "D30",
+          "local_code": null,
+          "category": "organizational",
+          "labels": [
+            {"value": "Directeur·rice", "language": "fr"},
+            {"value": "Director", "language": "en"}
+          ]
+        },
+        "labels": [],
+        "person_uid": "local-jdoe"
+      }
+    ]
   }
 }
 ```
@@ -2258,7 +2295,8 @@ structures (research units, support units, administrative units).
     "parents": [],
     "addresses": [],
     "electronical_addresses": [],
-    "external": false
+    "external": false,
+    "responsibilities": []
   }
 }
 ```
@@ -2294,7 +2332,8 @@ structures (research units, support units, administrative units).
     ],
     "addresses": [],
     "electronical_addresses": [],
-    "external": false
+    "external": false,
+    "responsibilities": []
   }
 }
 ```
@@ -2338,7 +2377,8 @@ structures (research units, support units, administrative units).
     ],
     "addresses": [],
     "electronical_addresses": [],
-    "external": false
+    "external": false,
+    "responsibilities": []
   }
 }
 ```
@@ -2364,10 +2404,28 @@ structures (research units, support units, administrative units).
   means the structure was auto-created by IKG from the national registry because it appeared as a relationship
   target (e.g. a supervising institution referenced by a UAI or ROR identifier but never sent directly by the
   directory). Registry-created structures carry only a limited set of fields (labels, identifiers, address).
+* `responsibilities` lists the positions held in the organization: see
+  [Responsibilities in events](#responsibilities-in-events).
 * An `unchanged` event is published when the inbound directory message produced no changes in the graph.
   Consumers implementing reconciliation logic can use it to confirm that the structure is still active.
 * A `deleted` event signals that the structure has been removed from the graph. Consumers should treat
   subsequent references to its `uid` as invalid.
+
+#### Responsibilities in events
+
+The person and structure events of the `graph` exchange have a `responsibilities` list: who holds which
+[position](../directories/responsibilities.qmd) in which organization. The entries are the same in both, except for the
+uid of the other end: `organization_uid` in person events, `person_uid` in structure events.
+
+* The list holds past, current and future responsibilities. It is empty when there are none.
+* **No event is sent when a responsibility starts or ends by the passing of time.** Consumers must check the dates
+  themselves, in particular before granting access. `start_date` and `end_date` are inclusive; `null` means no limit.
+* Only the responsibilities held directly in the organization are listed, not those of its parents or sub-structures.
+* The `labels` of the responsibility, when there are any, take precedence over those of its `position`.
+* `source` tells where the responsibility comes from. The only value for now is `cli`, the command line of IKG; others
+  will follow with the loading from directories.
+* There is no event for responsibilities themselves. Each creation, change or deletion sends an `updated` event for the
+  person and one for the organization, in `interactive` mode.
 
 ---
 
@@ -2432,10 +2490,29 @@ Routing key pattern: `event.people.person.<action>.<mode>`
         "start_date": "<ISO date|null>",
         "end_date": "<ISO date|null>"
       }
+    ],
+    "responsibilities": [
+      {
+        "uid": "<string>",
+        "start_date": "YYYY-MM-DD|null",
+        "end_date": "YYYY-MM-DD|null",
+        "source": "cli",
+        "position": {
+          "code": "<generic_code>|<generic_code>/<local_code>",
+          "generic_code": "<string>",
+          "local_code": "<string|null>",
+          "category": "organizational|access_control",
+          "labels": [{"value": "<string>", "language": "<language code>"}]
+        },
+        "labels": [{"value": "<string>", "language": "<language code>"}],
+        "organization_uid": "<uid of the organization>"
+      }
     ]
   }
 }
 ```
+
+See [Responsibilities in events](#responsibilities-in-events) for the `responsibilities` list.
 
 #### Research unit events
 
