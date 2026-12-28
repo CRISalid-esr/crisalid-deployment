@@ -8,15 +8,25 @@ format:
 
 The **Neo4j MCP Toolbox** exposes curated Cypher queries as [MCP](https://modelcontextprotocol.io/) tools, making it easy to integrate structured CRISalid knowledge graph data into LLM-based agents and workflows.
 
-Three toolsets are available:
+The tools are grouped into three toolsets. An agent loads one of them, depending on what its users may see:
 
-| Toolset | Tools |
-|---|---|
-| `crisalid-restricted` | `get-crisalid-schema`, `list-person-publications` and the other pre-prepared Cypher queries |
-| `crisalid-unrestricted` | above + `execute-cypher-readonly` |
-| `sorbobot` | the research-expertise tools of the [SorboBot](sorbobot.qmd) agent (OpenAlex concepts, experts of a concept, publications and abstracts of a person), all pre-prepared queries |
+| Toolset | What it allows | For which agents |
+|---|---|---|
+| `crisalid-restricted` | Asking the graph a set of pre-prepared questions. Access to restricted data is [controlled](security.qmd#project-data). | Agents open to all users |
+| `crisalid-unrestricted` | The same questions, plus any read-only Cypher query written by the agent, which bypasses access control. | Agents whose users may see the whole graph |
+| `sorbobot` | The pre-prepared questions needed to find experts on a subject. | The [SorboBot](sorbobot.qmd) agent |
 
-All tools in the restricted and `sorbobot` toolsets require a valid JWT carrying the `crisalid-graph-mcp` audience (`MCP_AUDIENCE` of the toolbox). In the stack, the CRISalid agents chat API obtains it by exchanging the signed-in person's token (see [Security](security.qmd)); a client of your own authenticates via a Keycloak service account, as described below. Tools with authenticated parameters (such as `get-current-person`, bound to the `preferred_username` claim) resolve the identity from the token.
+The pre-prepared questions of `crisalid-restricted` cover:
+
+- **people**: finding a person or the signed-in user, their memberships and their collaborators;
+- **publications**: those of a person or on a theme, and the details of a publication;
+- **subjects and expertise**: the concepts a person works on, and the experts on a concept;
+- **structures**: finding a laboratory or an institution, its members and its location;
+- **research projects**: finding a project by name or theme, its details, and the projects of a person, a structure, a funder or a partner.
+
+The full list of tools, with their descriptions and parameters, is in [`tools-auth.yaml`](https://github.com/CRISalid-esr/crisalid-ai-skills/blob/main/mcp-toolbox/tools-auth.yaml).
+
+All tools require a valid JWT carrying the `crisalid-graph-mcp` audience (`MCP_AUDIENCE` of the toolbox). In the stack, the CRISalid agents chat API obtains it by exchanging the signed-in person's token (see [Security](security.qmd)); a client of your own authenticates via a Keycloak service account, as described below. Tools with authenticated parameters (such as `get-current-person` and the project tools, bound to the `preferred_username` claim) resolve the identity from the token. A service account is not a person of the graph: it only gets the [public data of projects](security.qmd#project-data).
 
 ---
 
