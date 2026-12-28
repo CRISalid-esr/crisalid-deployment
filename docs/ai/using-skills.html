@@ -484,30 +484,43 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>The <strong>Neo4j MCP Toolbox</strong> exposes curated Cypher queries as <a href="https://modelcontextprotocol.io/">MCP</a> tools, making it easy to integrate structured CRISalid knowledge graph data into LLM-based agents and workflows.</p>
-<p>Three toolsets are available:</p>
+<p>The tools are grouped into three toolsets. An agent loads one of them, depending on what its users may see:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th>Toolset</th>
-<th>Tools</th>
+<th>What it allows</th>
+<th>For which agents</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>crisalid-restricted</code></td>
-<td><code>get-crisalid-schema</code>, <code>list-person-publications</code> and the other pre-prepared Cypher queries</td>
+<td>Asking the graph a set of pre-prepared questions. Access to restricted data is <a href="../ai/security.html#project-data">controlled</a>.</td>
+<td>Agents open to all users</td>
 </tr>
 <tr class="even">
 <td><code>crisalid-unrestricted</code></td>
-<td>above + <code>execute-cypher-readonly</code></td>
+<td>The same questions, plus any read-only Cypher query written by the agent, which bypasses access control.</td>
+<td>Agents whose users may see the whole graph</td>
 </tr>
 <tr class="odd">
 <td><code>sorbobot</code></td>
-<td>the research-expertise tools of the <a href="../ai/sorbobot.html">SorboBot</a> agent (OpenAlex concepts, experts of a concept, publications and abstracts of a person), all pre-prepared queries</td>
+<td>The pre-prepared questions needed to find experts on a subject.</td>
+<td>The <a href="../ai/sorbobot.html">SorboBot</a> agent</td>
 </tr>
 </tbody>
 </table>
-<p>All tools in the restricted and <code>sorbobot</code> toolsets require a valid JWT carrying the <code>crisalid-graph-mcp</code> audience (<code>MCP_AUDIENCE</code> of the toolbox). In the stack, the CRISalid agents chat API obtains it by exchanging the signed-in person’s token (see <a href="../ai/security.html">Security</a>); a client of your own authenticates via a Keycloak service account, as described below. Tools with authenticated parameters (such as <code>get-current-person</code>, bound to the <code>preferred_username</code> claim) resolve the identity from the token.</p>
+<p>The pre-prepared questions of <code>crisalid-restricted</code> cover:</p>
+<ul>
+<li><strong>people</strong>: finding a person or the signed-in user, their memberships and their collaborators;</li>
+<li><strong>publications</strong>: those of a person or on a theme, and the details of a publication;</li>
+<li><strong>subjects and expertise</strong>: the concepts a person works on, and the experts on a concept;</li>
+<li><strong>structures</strong>: finding a laboratory or an institution, its members and its location;</li>
+<li><strong>research projects</strong>: finding a project by name or theme, its details, and the projects of a person, a structure, a funder or a partner.</li>
+</ul>
+<p>The full list of tools, with their descriptions and parameters, is in <a href="https://github.com/CRISalid-esr/crisalid-ai-skills/blob/main/mcp-toolbox/tools-auth.yaml"><code>tools-auth.yaml</code></a>.</p>
+<p>All tools require a valid JWT carrying the <code>crisalid-graph-mcp</code> audience (<code>MCP_AUDIENCE</code> of the toolbox). In the stack, the CRISalid agents chat API obtains it by exchanging the signed-in person’s token (see <a href="../ai/security.html">Security</a>); a client of your own authenticates via a Keycloak service account, as described below. Tools with authenticated parameters (such as <code>get-current-person</code> and the project tools, bound to the <code>preferred_username</code> claim) resolve the identity from the token. A service account is not a person of the graph: it only gets the <a href="../ai/security.html#project-data">public data of projects</a>.</p>
 <hr>
 <section id="expose-the-toolbox-port-on-the-host" class="level3">
 <h3 class="anchored" data-anchor-id="expose-the-toolbox-port-on-the-host">1. Expose the Toolbox Port on the Host</h3>

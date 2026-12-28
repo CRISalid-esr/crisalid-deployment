@@ -510,6 +510,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="authentication-keycloak-sso" class="level2">
 <h2 class="anchored" data-anchor-id="authentication-keycloak-sso">Authentication — Keycloak SSO</h2>
 <p>By default, OpenWebUI ships with local account creation disabled (<code>ENABLE_SIGNUP=false</code>). Keycloak acts as a single OIDC endpoint that can broker any identity provider — institutional CAS SSO, SAML2 federation (e.g.&nbsp;Renater), ORCID, or any other — without requiring a separate OpenWebUI password.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Before brokering an identity provider that lets people of other institutions sign in, such as a federation, read <a href="../ai/security.html#project-data">Project data</a>: the tools of the graph assume that every username belongs to your institution.</p>
+</div>
+</div>
 <p>Keycloak SSO is not only a convenience here: the access token obtained at login is what OpenWebUI forwards to the CRISalid Agents chat API with every chat request (see <a href="#connections">Connections</a> below). Without SSO, the agents are not reachable.</p>
 <section id="keycloak-client-setup" class="level3">
 <h3 class="anchored" data-anchor-id="keycloak-client-setup">Keycloak client setup</h3>
