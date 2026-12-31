@@ -636,6 +636,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#backup-on-source-environment" id="toc-backup-on-source-environment" class="nav-link" data-scroll-target="#backup-on-source-environment">Backup (on source environment)</a></li>
   <li><a href="#restore-on-target-environment" id="toc-restore-on-target-environment" class="nav-link" data-scroll-target="#restore-on-target-environment">Restore (on target environment)</a></li>
   </ul></li>
+  <li><a href="#rebuilding-the-graph-public-identifiers" id="toc-rebuilding-the-graph-public-identifiers" class="nav-link" data-scroll-target="#rebuilding-the-graph-public-identifiers">Rebuilding the graph: public identifiers</a>
+  <ul class="collapse">
+  <li><a href="#before-the-rebuild" id="toc-before-the-rebuild" class="nav-link" data-scroll-target="#before-the-rebuild">Before the rebuild</a></li>
+  <li><a href="#after-the-rebuild" id="toc-after-the-rebuild" class="nav-link" data-scroll-target="#after-the-rebuild">After the rebuild</a></li>
+  </ul></li>
   </ul></li>
   <li><a href="#postgresql" id="toc-postgresql" class="nav-link" data-scroll-target="#postgresql">PostgreSQL</a>
   <ul class="collapse">
@@ -794,6 +799,48 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <hr>
 </section>
 </section>
+<section id="rebuilding-the-graph-public-identifiers" class="level2">
+<h2 class="anchored" data-anchor-id="rebuilding-the-graph-public-identifiers">Rebuilding the graph: public identifiers</h2>
+<p>Internal persons and structures have a <code>public_id</code>, a UUID under which they can be published. Both backup methods above keep it: there is nothing to do after a restore.</p>
+<p><strong>If you rebuild the graph from an empty database instead</strong>, IKG gives new, temporary identifiers to all of them. Export the original ones first, and restore them afterwards.</p>
+<blockquote class="blockquote">
+<p>⚠️ The export file links each public identifier to a local one: it is confidential. Keep it out of the repository, in a safe place, and never send it to a third party.</p>
+</blockquote>
+<p>Run the commands from <code>docker/</code>, with your usual <code>-f</code> files and <code>--profile</code> options.</p>
+<section id="before-the-rebuild" class="level3">
+<h3 class="anchored" data-anchor-id="before-the-rebuild">Before the rebuild</h3>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose exec crisalid-ikg python <span class="at">-m</span> app.cli public-ids export <span class="at">--output</span> /tmp/public_ids.csv</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose cp crisalid-ikg:/tmp/public_ids.csv ~/public_ids.csv</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> 600 ~/public_ids.csv</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose exec crisalid-ikg rm /tmp/public_ids.csv</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The export refuses to overwrite an existing file.</p>
+</section>
+<section id="after-the-rebuild" class="level3">
+<h3 class="anchored" data-anchor-id="after-the-rebuild">After the rebuild</h3>
+<p>Once persons and structures are in the graph again, and <strong>before exposing it to clients</strong>, otherwise the temporary identifiers become public:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose cp ~/public_ids.csv crisalid-ikg:/tmp/public_ids.csv</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Report what would change, then restore the identifiers</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose exec crisalid-ikg python <span class="at">-m</span> app.cli public-ids import /tmp/public_ids.csv <span class="at">--replace</span> <span class="at">--dry-run</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose exec crisalid-ikg python <span class="at">-m</span> app.cli public-ids import /tmp/public_ids.csv <span class="at">--replace</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Exits with status 1 if a person or structure has no identifier</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose exec crisalid-ikg python <span class="at">-m</span> app.cli public-ids check</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="co"># The import sends no event: send the identifiers to clients</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose exec crisalid-ikg python <span class="at">-m</span> app.cli people dispatch-all updated</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose exec crisalid-ikg python <span class="at">-m</span> app.cli structures dispatch-all updated</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose exec crisalid-ikg rm /tmp/public_ids.csv</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<ul>
+<li>All identifiers are written together, or none.</li>
+<li>Persons and structures of the file that are not in the graph are only reported.</li>
+<li>Those that are now external are refused: the others are still restored, but the command exits with status 1.</li>
+<li>Keep the original file: a new export lacks the persons who have left. If one of them comes back, import it again with <code>--replace</code>.</li>
+</ul>
+<hr>
+</section>
+</section>
 </section>
 <section id="postgresql" class="level1">
 <h1>PostgreSQL</h1>
@@ -809,40 +856,40 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="backup-1" class="level3">
 <h3 class="anchored" data-anchor-id="backup-1">Backup</h3>
 <p>Run sovisuplus (at least the database container) in detached mode:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.yaml <span class="dt">\</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">-f</span> docker-compose.dev.yaml <span class="dt">\</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">-f</span> docker-compose.local-postgres.yaml <span class="dt">\</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">--profile</span> sovisuplus-db  up <span class="at">-d</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Then, dump the database into custom format (compressed, non-plain SQL):</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose exec <span class="at">-T</span> svp-db <span class="dt">\</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  pg_dump <span class="at">-U</span> <span class="st">"</span><span class="va">$SVP_DB_USER</span><span class="st">"</span> <span class="at">-d</span> <span class="st">"</span><span class="va">$SVP_DB_NAME</span><span class="st">"</span> <span class="dt">\</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--format</span><span class="op">=</span>custom <span class="at">--no-owner</span> <span class="at">--no-privileges</span> <span class="dt">\</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">&gt;</span> sovisuplus.dump</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Run the same commands for Harvester:</p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.yaml <span class="dt">\</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">-f</span> docker-compose.dev.yaml <span class="dt">\</span></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">-f</span> docker-compose.local-postgres.yaml <span class="dt">\</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">--profile</span> harvester-db  up <span class="at">-d</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose exec <span class="at">-T</span> harvester-db <span class="dt">\</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  pg_dump <span class="at">-U</span> <span class="st">"</span><span class="va">$HARVESTER_DB_USER</span><span class="st">"</span> <span class="at">-d</span> <span class="st">"</span><span class="va">$HARVESTER_DB_NAME</span><span class="st">"</span> <span class="dt">\</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">--profile</span> sovisuplus-db  up <span class="at">-d</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Then, dump the database into custom format (compressed, non-plain SQL):</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose exec <span class="at">-T</span> svp-db <span class="dt">\</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  pg_dump <span class="at">-U</span> <span class="st">"</span><span class="va">$SVP_DB_USER</span><span class="st">"</span> <span class="at">-d</span> <span class="st">"</span><span class="va">$SVP_DB_NAME</span><span class="st">"</span> <span class="dt">\</span></span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--format</span><span class="op">=</span>custom <span class="at">--no-owner</span> <span class="at">--no-privileges</span> <span class="dt">\</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">&gt;</span> harvester.dump</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">&gt;</span> sovisuplus.dump</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Run the same commands for Harvester:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.yaml <span class="dt">\</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">-f</span> docker-compose.dev.yaml <span class="dt">\</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">-f</span> docker-compose.local-postgres.yaml <span class="dt">\</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">--profile</span> harvester-db  up <span class="at">-d</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose exec <span class="at">-T</span> harvester-db <span class="dt">\</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  pg_dump <span class="at">-U</span> <span class="st">"</span><span class="va">$HARVESTER_DB_USER</span><span class="st">"</span> <span class="at">-d</span> <span class="st">"</span><span class="va">$HARVESTER_DB_NAME</span><span class="st">"</span> <span class="dt">\</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--format</span><span class="op">=</span>custom <span class="at">--no-owner</span> <span class="at">--no-privileges</span> <span class="dt">\</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">&gt;</span> harvester.dump</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <hr>
 </section>
 <section id="restore-1" class="level3">
 <h3 class="anchored" data-anchor-id="restore-1">Restore</h3>
 <p>For the restoration commands to works, the databases container should have be started at least once and the databases initialized by prisma or alembic migrations.</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> sovisuplus.dump <span class="kw">|</span> <span class="dt">\</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">docker</span> compose exec <span class="at">-T</span> svp-db <span class="dt">\</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  pg_restore <span class="at">-U</span> <span class="st">"</span><span class="va">$SVP_DB_USER</span><span class="st">"</span> <span class="dt">\</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">-d</span> <span class="st">"</span><span class="va">$SVP_DB_NAME</span><span class="st">"</span> <span class="dt">\</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">--clean</span> <span class="at">--if-exists</span> <span class="dt">\</span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">--no-owner</span> <span class="at">--no-privileges</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> harvester.dump <span class="kw">|</span> <span class="dt">\</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">docker</span> compose exec <span class="at">-T</span> harvester-db <span class="dt">\</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  pg_restore <span class="at">-U</span> <span class="st">"</span><span class="va">$HARVESTER_DB_USER</span><span class="st">"</span> <span class="at">-d</span> <span class="st">"</span><span class="va">$HARVESTER_DB_NAME</span><span class="st">"</span> <span class="dt">\</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">--clean</span> <span class="at">--if-exists</span> <span class="dt">\</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">--no-owner</span> <span class="at">--no-privileges</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> sovisuplus.dump <span class="kw">|</span> <span class="dt">\</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">docker</span> compose exec <span class="at">-T</span> svp-db <span class="dt">\</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  pg_restore <span class="at">-U</span> <span class="st">"</span><span class="va">$SVP_DB_USER</span><span class="st">"</span> <span class="dt">\</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">-d</span> <span class="st">"</span><span class="va">$SVP_DB_NAME</span><span class="st">"</span> <span class="dt">\</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">--clean</span> <span class="at">--if-exists</span> <span class="dt">\</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">--no-owner</span> <span class="at">--no-privileges</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> harvester.dump <span class="kw">|</span> <span class="dt">\</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">docker</span> compose exec <span class="at">-T</span> harvester-db <span class="dt">\</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  pg_restore <span class="at">-U</span> <span class="st">"</span><span class="va">$HARVESTER_DB_USER</span><span class="st">"</span> <span class="at">-d</span> <span class="st">"</span><span class="va">$HARVESTER_DB_NAME</span><span class="st">"</span> <span class="dt">\</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">--clean</span> <span class="at">--if-exists</span> <span class="dt">\</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">--no-owner</span> <span class="at">--no-privileges</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <hr>
 </section>
 </section>
@@ -851,7 +898,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="backup-on-server" class="level3">
 <h3 class="anchored" data-anchor-id="backup-on-server">Backup (on server)</h3>
 <p>Use the dump_prod_dbs.sh script:</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/dump_prod_dbs.sh</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/dump_prod_dbs.sh</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <hr>
 </section>
 <section id="transfer" class="level3">
@@ -862,9 +909,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="restore-developer-environment" class="level3">
 <h3 class="anchored" data-anchor-id="restore-developer-environment">Restore (developer environment)</h3>
 <p>Use the restore script:</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/restore_prod_dbs.sh</span> /path/to/sovisuplus.dump /path/to/harvester.dump</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/restore_prod_dbs.sh</span> /path/to/sovisuplus.dump /path/to/harvester.dump</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>examples:</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/restore_prod_dbs.sh</span>  /opt/crisalid/backups/sovisuplus_svp_prd_20260402_173929.dump /opt/crisalid/backups/harvester_p1ps_harv_db_20260402_174259.dump</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/restore_prod_dbs.sh</span>  /opt/crisalid/backups/sovisuplus_svp_prd_20260402_173929.dump /opt/crisalid/backups/harvester_p1ps_harv_db_20260402_174259.dump</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>This script:</p>
 <ul>
 <li>validates dump filenames</li>

@@ -2096,6 +2096,7 @@ structures (research units, support units, administrative units).
   "event": "created|updated|deleted|unchanged",
   "fields": {
     "uid": "<string>",
+    "public_id": "<UUID|null>",
     "national_type": "UMR|UAR|UR|IRL|UNIV|EPE|EPST|GE|COMUE|UFR|FAC|TEAM|THEME|null",
     "local_types": [
       {
@@ -2199,6 +2200,7 @@ structures (research units, support units, administrative units).
   "event": "created",
   "fields": {
     "uid": "local-123456",
+    "public_id": "5b0f6c1e-8d2a-4f37-9c64-1e7a90b3d852",
     "national_type": "UMR",
     "local_types": [],
     "identifiers": [
@@ -2278,6 +2280,7 @@ structures (research units, support units, administrative units).
   "event": "updated",
   "fields": {
     "uid": "uai-0751818J",
+    "public_id": "c2a94e70-13bd-4d6f-8a05-7f3e6b21d9c4",
     "national_type": "UNIV",
     "local_types": [],
     "identifiers": [
@@ -2312,6 +2315,7 @@ structures (research units, support units, administrative units).
   "event": "deleted",
   "fields": {
     "uid": "local-FAC-SCI-001",
+    "public_id": "e81d3f56-6a0c-4b92-b7e3-20c5f8a9164d",
     "national_type": "FAC",
     "local_types": [],
     "identifiers": [
@@ -2349,6 +2353,7 @@ structures (research units, support units, administrative units).
   "event": "unchanged",
   "fields": {
     "uid": "local-TEAM-ASTRO-001",
+    "public_id": "08f7b2d3-95e1-4c48-a26b-d4130e6fc79a",
     "national_type": "TEAM",
     "local_types": [],
     "identifiers": [
@@ -2400,6 +2405,8 @@ structures (research units, support units, administrative units).
   empty in all events — contact data is not yet persisted in the graph.
 * The `uid` is the IKG-computed primary key (e.g. `local-123456`, `uai-0751818J`). It is stable for the
   lifetime of the structure and can be used as a join key across events.
+* `public_id` is the identifier to publish in place of the `uid`: see
+  [Public identifiers in events](#public-identifiers-in-events).
 * `external: false` means the structure was sourced from the institution's own directory. `external: true`
   means the structure was auto-created by IKG from the national registry because it appeared as a relationship
   target (e.g. a supervising institution referenced by a UAI or ROR identifier but never sent directly by the
@@ -2410,6 +2417,18 @@ structures (research units, support units, administrative units).
   Consumers implementing reconciliation logic can use it to confirm that the structure is still active.
 * A `deleted` event signals that the structure has been removed from the graph. Consumers should treat
   subsequent references to its `uid` as invalid.
+
+#### Public identifiers in events
+
+The person and structure events of the `graph` exchange have a `public_id`: an opaque UUID, assigned by IKG, that can
+be published. The `uid` often contains a local identifier of the institution and must not be exposed.
+
+* It never changes, except when IKG operators
+  [restore the original identifiers of a rebuilt graph](../dev/backup-restore-with-dc.qmd#rebuilding-the-graph-public-identifiers).
+* It is `null` for external persons and structures, which have no public identifier.
+* The key is present in all events, `deleted` included. If it is missing, the event comes from an earlier version of IKG.
+* The `uid` remains the key to use between CRISalid components.
+* IKG ignores a `public_id` in the messages of the `directory` exchange.
 
 #### Responsibilities in events
 
@@ -2470,6 +2489,7 @@ Routing key pattern: `event.people.person.<action>.<mode>`
   "event": "created|updated|deleted|unchanged",
   "fields": {
     "uid": "<string>",
+    "public_id": "<UUID|null>",
     "identifiers": [
       {
         "type": "local|orcid|idref|idhals|idhali|scopus",
@@ -2512,7 +2532,8 @@ Routing key pattern: `event.people.person.<action>.<mode>`
 }
 ```
 
-See [Responsibilities in events](#responsibilities-in-events) for the `responsibilities` list.
+See [Public identifiers in events](#public-identifiers-in-events) for the `public_id`, and
+[Responsibilities in events](#responsibilities-in-events) for the `responsibilities` list.
 
 #### Research unit events
 
