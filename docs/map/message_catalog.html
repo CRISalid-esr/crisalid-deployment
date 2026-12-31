@@ -3159,6 +3159,23 @@ Example of an “unchanged” event for a team with axis membership
 <li><code>source</code> tells where the responsibility comes from. The only value for now is <code>cli</code>, the command line of IKG; others will follow with the loading from directories.</li>
 <li>There is no event for responsibilities themselves. Each creation, change or deletion sends an <code>updated</code> event for the person and one for the organization, in <code>interactive</code> mode.</li>
 </ul>
+</section>
+<section id="updated-and-unchanged-person-events" class="level4">
+<h4 class="anchored" data-anchor-id="updated-and-unchanged-person-events"><code>updated</code> and <code>unchanged</code> person events</h4>
+<p>Each time IKG saves a person it already knows, it sends one person event on the <code>graph</code> exchange. Its action tells whether the person has changed <strong>in the graph</strong>:</p>
+<ul>
+<li><code>updated</code>: the stored person is different after the save. The compared data are the display name and its variants, the names, the identifiers and their validation status, the memberships, the employments and their position, <code>external</code> and <code>public_id</code>.</li>
+<li><code>unchanged</code>: the stored person is the same. Consumers that only follow changes can ignore these events; the others can use them for reconciliation.</li>
+</ul>
+<p>A few consequences:</p>
+<ul>
+<li>The action does not depend on the <code>type</code> of the <code>directory</code> message: a message of type <code>unchanged</code> gives an <code>updated</code> event if the graph was out of date, and a message of type <code>updated</code> gives an <code>unchanged</code> event if it brings nothing new.</li>
+<li>The order of names, identifiers, memberships and employments is not a change.</li>
+<li>Data that IKG receives but does not store is not a change: the dates of memberships and employments, or a membership of a structure unknown to IKG.</li>
+<li>An <code>updated</code> event does not list the changed fields, and does not mean that publications will be harvested again: IKG requests a harvest for an existing person according to identifiers only.</li>
+<li>Changes of responsibilities also send <code>updated</code> events: see <a href="#responsibilities-in-events">Responsibilities in events</a>.</li>
+</ul>
+<p>Earlier versions of IKG sent <code>updated</code> only when identifiers had changed: a new membership, employment or name was signalled as <code>unchanged</code>.</p>
 <hr>
 </section>
 </section>
@@ -3258,7 +3275,7 @@ Example of an “unchanged” event for a team with axis membership
 <span id="cb65-44"><a href="#cb65-44" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
 <span id="cb65-45"><a href="#cb65-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
 <span id="cb65-46"><a href="#cb65-46" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>See <a href="#public-identifiers-in-events">Public identifiers in events</a> for the <code>public_id</code>, and <a href="#responsibilities-in-events">Responsibilities in events</a> for the <code>responsibilities</code> list.</p>
+<p>See <a href="#public-identifiers-in-events">Public identifiers in events</a> for the <code>public_id</code>, and <a href="#responsibilities-in-events">Responsibilities in events</a> for the <code>responsibilities</code> list. The choice between <code>updated</code> and <code>unchanged</code> is explained in <a href="#updated-and-unchanged-person-events"><code>updated</code> and <code>unchanged</code> person events</a>.</p>
 </section>
 <section id="research-unit-events" class="level4">
 <h4 class="anchored" data-anchor-id="research-unit-events">Research unit events</h4>
