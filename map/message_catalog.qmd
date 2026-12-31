@@ -2446,6 +2446,32 @@ uid of the other end: `organization_uid` in person events, `person_uid` in struc
 * There is no event for responsibilities themselves. Each creation, change or deletion sends an `updated` event for the
   person and one for the organization, in `interactive` mode.
 
+#### `updated` and `unchanged` person events
+
+Each time IKG saves a person it already knows, it sends one person event on the `graph` exchange. Its action tells
+whether the person has changed **in the graph**:
+
+* `updated`: the stored person is different after the save. The compared data are the display name and its variants, the
+  names, the identifiers and their validation status, the memberships, the employments and their position, `external` and
+  `public_id`.
+* `unchanged`: the stored person is the same. Consumers that only follow changes can ignore these events; the others can
+  use them for reconciliation.
+
+A few consequences:
+
+* The action does not depend on the `type` of the `directory` message: a message of type `unchanged` gives an `updated`
+  event if the graph was out of date, and a message of type `updated` gives an `unchanged` event if it brings nothing new.
+* The order of names, identifiers, memberships and employments is not a change.
+* Data that IKG receives but does not store is not a change: the dates of memberships and employments, or a membership
+  of a structure unknown to IKG.
+* An `updated` event does not list the changed fields, and does not mean that publications will be harvested again:
+  IKG requests a harvest for an existing person according to identifiers only.
+* Changes of responsibilities also send `updated` events: see
+  [Responsibilities in events](#responsibilities-in-events).
+
+Earlier versions of IKG sent `updated` only when identifiers had changed: a new membership, employment or name was
+signalled as `unchanged`.
+
 ---
 
 ## Queues: `sovisuplus-interactive` and `sovisuplus-batch`
@@ -2533,7 +2559,8 @@ Routing key pattern: `event.people.person.<action>.<mode>`
 ```
 
 See [Public identifiers in events](#public-identifiers-in-events) for the `public_id`, and
-[Responsibilities in events](#responsibilities-in-events) for the `responsibilities` list.
+[Responsibilities in events](#responsibilities-in-events) for the `responsibilities` list. The choice between `updated`
+and `unchanged` is explained in [`updated` and `unchanged` person events](#updated-and-unchanged-person-events).
 
 #### Research unit events
 
