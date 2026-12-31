@@ -2528,13 +2528,22 @@ Routing key pattern: `event.people.person.<action>.<mode>`
     "external": true,
     "memberships": [
       {
-        "entity_uid": "<string>",
-        "research_unit": {
-          "names": ["<string>"],
-          "identifiers": [{ "type": "<string>", "value": "<string>" }]
-        },
+        "entity_uid": "<uid of the structure>",
         "start_date": "<ISO date|null>",
         "end_date": "<ISO date|null>"
+      }
+    ],
+    "employments": [
+      {
+        "entity_uid": "<uid of the institution>",
+        "position": {
+          "title": "<string|null>",
+          "code": "<HCERES position code|null>"
+        },
+        "start_date": "<ISO date|null>",
+        "end_date": "<ISO date|null>",
+        "past": false,
+        "future": false
       }
     ],
     "responsibilities": [
@@ -2557,6 +2566,10 @@ Routing key pattern: `event.people.person.<action>.<mode>`
   }
 }
 ```
+
+IKG does not store the dates of memberships and employments, nor the title of positions: for now, `start_date`,
+`end_date` and `title` are always `null`, and `past` and `future` always `false`. The `code` is `null` for an employment
+without position.
 
 See [Public identifiers in events](#public-identifiers-in-events) for the `public_id`, and
 [Responsibilities in events](#responsibilities-in-events) for the `responsibilities` list. The choice between `updated`
