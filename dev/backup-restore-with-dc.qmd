@@ -157,6 +157,60 @@ sudo chown -R 7474:7474 .
 
 ---
 
+## Rebuilding the graph: public identifiers
+
+Internal persons and structures have a `public_id`, a UUID under which they can be published. Both backup methods above
+keep it: there is nothing to do after a restore.
+
+**If you rebuild the graph from an empty database instead**, IKG gives new, temporary identifiers to all of them. Export
+the original ones first, and restore them afterwards.
+
+> ⚠️ The export file links each public identifier to a local one: it is confidential. Keep it out of the repository,
+> in a safe place, and never send it to a third party.
+
+Run the commands from `docker/`, with your usual `-f` files and `--profile` options.
+
+### Before the rebuild
+
+```bash
+docker compose exec crisalid-ikg python -m app.cli public-ids export --output /tmp/public_ids.csv
+docker compose cp crisalid-ikg:/tmp/public_ids.csv ~/public_ids.csv
+chmod 600 ~/public_ids.csv
+docker compose exec crisalid-ikg rm /tmp/public_ids.csv
+```
+
+The export refuses to overwrite an existing file.
+
+### After the rebuild
+
+Once persons and structures are in the graph again, and **before exposing it to clients**, otherwise the temporary
+identifiers become public:
+
+```bash
+docker compose cp ~/public_ids.csv crisalid-ikg:/tmp/public_ids.csv
+
+# Report what would change, then restore the identifiers
+docker compose exec crisalid-ikg python -m app.cli public-ids import /tmp/public_ids.csv --replace --dry-run
+docker compose exec crisalid-ikg python -m app.cli public-ids import /tmp/public_ids.csv --replace
+
+# Exits with status 1 if a person or structure has no identifier
+docker compose exec crisalid-ikg python -m app.cli public-ids check
+
+# The import sends no event: send the identifiers to clients
+docker compose exec crisalid-ikg python -m app.cli people dispatch-all updated
+docker compose exec crisalid-ikg python -m app.cli structures dispatch-all updated
+
+docker compose exec crisalid-ikg rm /tmp/public_ids.csv
+```
+
+* All identifiers are written together, or none.
+* Persons and structures of the file that are not in the graph are only reported.
+* Those that are now external are refused: the others are still restored, but the command exits with status 1.
+* Keep the original file: a new export lacks the persons who have left. If one of them comes back, import it again with
+  `--replace`.
+
+---
+
 # PostgreSQL
 
 Two cases depending on where PostgreSQL runs.
