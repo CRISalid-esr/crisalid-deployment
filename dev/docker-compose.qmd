@@ -619,6 +619,9 @@ This declares a job named `ikg-fetch-pubs` that:
 * uses **`job-exec`**: it executes the command **inside** the running `crisalid-ikg` container
 * calls the internal CLI: `python -m app.cli people fetch-publication-random`
 
+The same file holds the nightly full pass of CRISalid Open Data, commented out. Uncomment it if you enable the
+`crisalid-open-data` profile (see [Step by Step](step-by-step.qmd#start-crisalid-open-data)).
+
 #### Run Ofelia with Docker Compose
 
 To start the scheduler along with the rest of the stack, include the `ofelia` profile, for example:

@@ -1,0 +1,55 @@
+services:
+  crisalid-open-data:
+    # Publishes the public subset of the knowledge graph as linked data: follows the events of the bus.
+    # The full pass runs in the same container (see ofelia/config.ini).
+    # image: overridden by environment-specific YAML (docker-compose.dev.yaml / docker-compose.prod.yaml)
+    restart: unless-stopped
+    read_only: true
+    environment:
+      # APP_ENV: overridden by environment-specific YAML (docker-compose.dev.yaml / docker-compose.prod.yaml)
+      # Base of all public addresses: required, and not to be changed once data is public
+      - PUBLIC_BASE_IRI=${OPEN_DATA_PUBLIC_BASE_IRI}
+      # Publication rules of the institution (optional), mounted below
+      - RULES_MODULE=${OPEN_DATA_RULES_MODULE:-}
+      - RULES_USE_DEFAULTS=${OPEN_DATA_RULES_USE_DEFAULTS:-true}
+      - PYTHONPATH=/rules
+      # Source: Apollo, with the same key as SoVisu+
+      - GRAPHQL_URL=http://${APOLLO_HOST:-apollo}:${APOLLO_API_PORT:-4000}/graphql
+      - GRAPHQL_API_KEY=${SOVISUPLUS_GRAPHQL_API_KEY}
+      # Triple store, dedicated to this service (see open-data-store)
+      - STORE_QUERY_URL=${OPEN_DATA_STORE_QUERY_URL:-http://open-data-store:7878/query}
+      - STORE_GRAPH_URL=${OPEN_DATA_STORE_GRAPH_URL:-http://open-data-store:7878/store}
+      - AMQP_HOST=${CRISALID_BUS_HOST:-crisalid-bus}
+      - AMQP_PORT=${CRISALID_BUS_AMQP_PORT}
+      - AMQP_USER=${CRISALID_BUS_USER}
+      - AMQP_PASSWORD=${CRISALID_BUS_PASSWORD}
+    volumes:
+      - ./rules:/rules:ro
+    depends_on:
+      # Apollo and the store are not listed: the service waits for them by itself
+      crisalid-bus:
+        condition: service_healthy
+    healthcheck:
+      # The port of the health endpoint (8080) is internal: do not publish it
+      test: [ "CMD", "python", "-m", "app.healthcheck" ]
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      timeout: 5s
+    networks:
+      # Apollo
+      - ikg-network
+      # crisalid-bus
+      - crisalid-back
+      - open-data-store-network
+    profiles:
+      - crisalid-open-data
+
+networks:
+  ikg-network:
+    driver: bridge
+  crisalid-back:
+    driver: bridge
+  open-data-store-network:
+    driver: bridge
+    internal: true

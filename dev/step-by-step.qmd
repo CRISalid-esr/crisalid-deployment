@@ -133,6 +133,8 @@ cp ofelia/.env.sample        ofelia/.env
 cp cvs/.env.sample           cvs/.env
 cp neo4j-mcp/.env.sample     neo4j-mcp/.env
 cp crisalid-taxi/.env.sample crisalid-taxi/.env
+cp crisalid-open-data/.env.sample crisalid-open-data/.env
+cp open-data-store/.env.sample    open-data-store/.env
 ```
 
 > ⚠️ All `.env` files must exist even for services you do not intend to start — Docker Compose requires them for variable resolution.
@@ -723,13 +725,80 @@ All embedded vocabularies should be reported with `"status": "ok"` and a non-zer
 
 ---
 
-## 16. ⏰ Configure Ofelia (Scheduler)
+## 16. 🌍 Start CRISalid Open Data {#start-crisalid-open-data}
+
+[CRISalid Open Data](https://github.com/CRISalid-esr/crisalid-open-data) publishes the public subset of the knowledge graph as linked data, in a triple store. It is optional, and publishes structures only for now.
+
+It consists of two containers, each behind its own profile:
+
+* **`crisalid-open-data`**: follows the events of the bus and writes to the store what the publication rules allow.
+* **`open-data-store`**: the triple store ([Oxigraph](https://github.com/oxigraph/oxigraph)), on an internal network.
+
+::: {.callout-important}
+## Never publish the port of the store
+
+Oxigraph has no authentication: anyone who reaches its port can write. Opening the data to the public requires a reverse proxy that only forwards read queries. It is not part of this stack yet.
+:::
+
+### Configure
+
+In `crisalid-open-data/.env`, set `OPEN_DATA_PUBLIC_BASE_IRI`, the base of all public addresses. It is part of every published identifier, so choose it before publishing anything.
+
+To override the [publication rules](https://github.com/CRISalid-esr/crisalid-open-data/blob/dev-main/docs/rules.md), put your Python module in `crisalid-open-data/rules/` and give its name in `OPEN_DATA_RULES_MODULE`.
+
+On an existing deployment, give a public identifier to the persons and structures that were loaded before IKG assigned them, then check that none is missing:
+
+```bash
+docker exec crisalid-crisalid-ikg-1 python -m app.cli public-ids assign
+docker exec crisalid-crisalid-ikg-1 python -m app.cli public-ids check
+```
+
+### Start
+
+Add both profiles to your startup command, next to those of the bus and Apollo:
+
+```bash
+docker compose \
+  -f docker-compose.yaml \
+  -f docker-compose.prod.yaml \
+  --profile crisalid-bus \
+  --profile neo4j \
+  --profile apollo \
+  --profile crisalid-open-data \
+  --profile open-data-store \
+  up -d
+```
+
+From then on, the service publishes the structures that change. Publish the others with a full pass, after a dry run that prints every decision and writes nothing:
+
+```bash
+docker exec crisalid-crisalid-open-data-1 python -m app.cli rebuild --dry-run
+docker exec crisalid-crisalid-open-data-1 python -m app.cli rebuild
+```
+
+The report and the logs hold internal identifiers: do not publish them.
+
+### Schedule the full pass
+
+Uncomment the `open-data-rebuild` job in `ofelia/config.ini`, then restart Ofelia. The full pass catches lost messages, and applies changes of the rules to all the data.
+
+### Verify
+
+```bash
+docker ps --filter name=crisalid-open-data
+```
+
+The container is `healthy` while it consumes its queue.
+
+---
+
+## 17. ⏰ Configure Ofelia (Scheduler)
 
 Add `--profile ofelia` to the startup command. See [Docker Compose - Overview](docker-compose.qmd#configure-ofelia-system-wide-scheduler) for full configuration details.
 
 ---
 
-## 17. 🔄 Updating to a New Version
+## 18. 🔄 Updating to a New Version
 
 ```bash
 # Stash local changes (e.g. uncommented ports: sections) before switching

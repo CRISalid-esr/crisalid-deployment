@@ -915,7 +915,13 @@ Main docker-compose.yaml
 <span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">project_directory</span><span class="kw">:</span><span class="at"> ./openwebui</span></span>
 <span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">path</span><span class="kw">:</span><span class="at"> ./crisalid-taxi/crisalid-taxi.yaml</span></span>
 <span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">env_file</span><span class="kw">:</span><span class="at"> ./crisalid-taxi/.env</span></span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">project_directory</span><span class="kw">:</span><span class="at"> ./crisalid-taxi</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">project_directory</span><span class="kw">:</span><span class="at"> ./crisalid-taxi</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">path</span><span class="kw">:</span><span class="at"> ./open-data-store/open-data-store.yaml</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">env_file</span><span class="kw">:</span><span class="at"> ./open-data-store/.env</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">project_directory</span><span class="kw">:</span><span class="at"> ./open-data-store</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">path</span><span class="kw">:</span><span class="at"> ./crisalid-open-data/crisalid-open-data.yaml</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">env_file</span><span class="kw">:</span><span class="at"> ./crisalid-open-data/.env</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">project_directory</span><span class="kw">:</span><span class="at"> ./crisalid-open-data</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <section id="dev-example-with-docker-managed-postgresql" class="level3">
 <h3 class="anchored" data-anchor-id="dev-example-with-docker-managed-postgresql">DEV example (with docker managed PostgreSQL)</h3>
@@ -1273,6 +1279,7 @@ KEYCLOAK_DB_PASSWORD=keycloak</code></pre>
 <li>uses <strong><code>job-exec</code></strong>: it executes the command <strong>inside</strong> the running <code>crisalid-ikg</code> container</li>
 <li>calls the internal CLI: <code>python -m app.cli people fetch-publication-random</code></li>
 </ul>
+<p>The same file holds the nightly full pass of CRISalid Open Data, commented out. Uncomment it if you enable the <code>crisalid-open-data</code> profile (see <a href="../dev/step-by-step.html#start-crisalid-open-data">Step by Step</a>).</p>
 </section>
 <section id="run-ofelia-with-docker-compose" class="level4">
 <h4 class="anchored" data-anchor-id="run-ofelia-with-docker-compose">Run Ofelia with Docker Compose</h4>

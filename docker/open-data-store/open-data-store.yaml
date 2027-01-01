@@ -1,0 +1,28 @@
+services:
+  open-data-store:
+    # Triple store of crisalid-open-data (Oxigraph)
+    # image: overridden by environment-specific YAML (docker-compose.dev.yaml / docker-compose.prod.yaml)
+    restart: unless-stopped
+    read_only: true
+    command: serve --location /data --bind 0.0.0.0:7878 --timeout-s ${OPEN_DATA_STORE_QUERY_TIMEOUT_SECONDS:-60}
+    # Never publish this port: Oxigraph has no authentication, and anyone reaching it can write.
+    # A public endpoint needs a reverse proxy that only forwards read queries.
+    expose:
+      - "7878"
+    volumes:
+      # A single process may use this directory at a time
+      - open_data_store_data:/data
+    # No healthcheck: the image has neither a shell nor an HTTP client
+    networks:
+      # Internal network only: a SPARQL query can make Oxigraph call other addresses
+      - open-data-store-network
+    profiles:
+      - open-data-store
+
+networks:
+  open-data-store-network:
+    driver: bridge
+    internal: true
+
+volumes:
+  open_data_store_data:
