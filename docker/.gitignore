@@ -17,3 +17,5 @@ ikg/config/responsibilities.yaml
 openwebui/data
 chat.json
 rbac.roles.yaml
+crisalid-open-data/rules/*
+!crisalid-open-data/rules/.gitkeep

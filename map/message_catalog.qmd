@@ -62,6 +62,7 @@ not affect the other.
 | crisalid-ikg (inbound directory) | ✅ | `crisalid-ikg-people-batch`, `crisalid-ikg-structures-batch`, `crisalid-ikg-projects-batch` |
 | crisalid-ikg (publications) | ✅ | `crisalid-ikg-publications-batch`, `crisalid-ikg-publications-interactive`, `crisalid-ikg-harvesting-events-batch`, `crisalid-ikg-harvesting-events-interactive` |
 | svp-harvester | ✅ | `svp-harvester-interactive`, `svp-harvester-batch` |
+| crisalid-open-data | no split needed | `crisalid-open-data`, for both modes: no user is waiting |
 
 ---
 
@@ -83,6 +84,8 @@ not affect the other.
 | `sovisuplus-batch` | `graph` | `event.*.*.*.batch` | crisalid-ikg | sovisuplus | DLQ on `dlx.graph` |
 | `dlq.sovisuplus-interactive` | `dlx.graph` | `sovisuplus-interactive` | dead-letter | manual | Dead-letter queue |
 | `dlq.sovisuplus-batch` | `dlx.graph` | `sovisuplus-batch` | dead-letter | manual | Dead-letter queue |
+| `crisalid-open-data` | `graph` | `event.structures.structure.*.*` | crisalid-ikg | crisalid-open-data | DLQ on `dlx.graph`; delete it if the service is stopped for good |
+| `dlq.crisalid-open-data` | `dlx.graph` | `crisalid-open-data` | dead-letter | manual | Dead-letter queue |
 | `crisalid-ikg-publications-batch` | `publications` | `event.references.reference.*.batch` | svp-harvester | crisalid-ikg | DLQ on `dlx.publications` |
 | `dlq.crisalid-ikg-publications-batch` | `dlx.publications` | `crisalid-ikg-publications-batch` | dead-letter | manual | Dead-letter queue |
 | `crisalid-ikg-publications-interactive` | `publications` | `event.references.reference.*.interactive` | svp-harvester | crisalid-ikg | DLQ on `dlx.publications` |
@@ -1959,9 +1962,11 @@ no
 
 ### Purpose
 
-Bidirectional exchange between crisalid-ikg and downstream consumers (primarily sovisuplus).
+Bidirectional exchange between crisalid-ikg and downstream consumers (primarily sovisuplus, and crisalid-open-data).
 
 - **crisalid-ikg → sovisuplus**: lifecycle events for people, research units, documents, and harvesting state/results.
+- **crisalid-ikg → crisalid-open-data**: lifecycle events for structures, see
+  [Queue: `crisalid-open-data`](#queue-crisalid-open-data).
 - **sovisuplus → crisalid-ikg**: task messages representing user-initiated graph operations (merge documents, fetch
   publications, update a person, etc.).
 
@@ -2471,6 +2476,21 @@ A few consequences:
 
 Earlier versions of IKG sent `updated` only when identifiers had changed: a new membership, employment or name was
 signalled as `unchanged`.
+
+---
+
+## Queue: `crisalid-open-data` {#queue-crisalid-open-data}
+
+crisalid-open-data publishes the public subset of the graph as linked data. It binds one queue, for both modes, to
+`event.structures.structure.*.*`. The queue and its dead-letter queue are in `definitions.sample.json`, and are also
+declared by the service at startup with the same arguments: change them on both sides or not at all.
+
+* A message is only a signal: the service takes the `uid` and the `public_id` from it, and reads everything else from
+  Apollo.
+* `unchanged` events are acknowledged and ignored.
+* While Apollo or the triple store is unreachable, the current message is kept and retried.
+* A message that cannot be handled goes to `dlq.crisalid-open-data`. These messages are never replayed: fix the cause,
+  run a full pass (`rebuild`), then purge the queue.
 
 ---
 

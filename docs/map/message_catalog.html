@@ -651,6 +651,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#topic-and-routing-key-patterns-2" id="toc-topic-and-routing-key-patterns-2" class="nav-link" data-scroll-target="#topic-and-routing-key-patterns-2">Topic and Routing Key Patterns</a></li>
   <li><a href="#message-catalog-for-graph-exchange" id="toc-message-catalog-for-graph-exchange" class="nav-link" data-scroll-target="#message-catalog-for-graph-exchange">Message Catalog for <code>graph</code> exchange</a></li>
   </ul></li>
+  <li><a href="#queue-crisalid-open-data" id="toc-queue-crisalid-open-data" class="nav-link" data-scroll-target="#queue-crisalid-open-data">Queue: <code>crisalid-open-data</code></a></li>
   <li><a href="#queues-sovisuplus-interactive-and-sovisuplus-batch" id="toc-queues-sovisuplus-interactive-and-sovisuplus-batch" class="nav-link" data-scroll-target="#queues-sovisuplus-interactive-and-sovisuplus-batch">Queues: <code>sovisuplus-interactive</code> and <code>sovisuplus-batch</code></a>
   <ul class="collapse">
   <li><a href="#overview" id="toc-overview" class="nav-link" data-scroll-target="#overview">Overview</a></li>
@@ -792,6 +793,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>✅</td>
 <td><code>svp-harvester-interactive</code>, <code>svp-harvester-batch</code></td>
 </tr>
+<tr class="even">
+<td>crisalid-open-data</td>
+<td>no split needed</td>
+<td><code>crisalid-open-data</code>, for both modes: no user is waiting</td>
+</tr>
 </tbody>
 </table>
 <hr>
@@ -912,6 +918,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><code>dlq.sovisuplus-batch</code></td>
 <td><code>dlx.graph</code></td>
 <td><code>sovisuplus-batch</code></td>
+<td>dead-letter</td>
+<td>manual</td>
+<td>Dead-letter queue</td>
+</tr>
+<tr class="odd">
+<td><code>crisalid-open-data</code></td>
+<td><code>graph</code></td>
+<td><code>event.structures.structure.*.*</code></td>
+<td>crisalid-ikg</td>
+<td>crisalid-open-data</td>
+<td>DLQ on <code>dlx.graph</code>; delete it if the service is stopped for good</td>
+</tr>
+<tr class="even">
+<td><code>dlq.crisalid-open-data</code></td>
+<td><code>dlx.graph</code></td>
+<td><code>crisalid-open-data</code></td>
 <td>dead-letter</td>
 <td>manual</td>
 <td>Dead-letter queue</td>
@@ -2726,9 +2748,10 @@ event.references.retrieval.error.batch</code></pre>
 <h2 class="anchored" data-anchor-id="exchange-graph">Exchange : <code>graph</code></h2>
 <section id="purpose-2" class="level3">
 <h3 class="anchored" data-anchor-id="purpose-2">Purpose</h3>
-<p>Bidirectional exchange between crisalid-ikg and downstream consumers (primarily sovisuplus).</p>
+<p>Bidirectional exchange between crisalid-ikg and downstream consumers (primarily sovisuplus, and crisalid-open-data).</p>
 <ul>
 <li><strong>crisalid-ikg → sovisuplus</strong>: lifecycle events for people, research units, documents, and harvesting state/results.</li>
+<li><strong>crisalid-ikg → crisalid-open-data</strong>: lifecycle events for structures, see <a href="#queue-crisalid-open-data">Queue: <code>crisalid-open-data</code></a>.</li>
 <li><strong>sovisuplus → crisalid-ikg</strong>: task messages representing user-initiated graph operations (merge documents, fetch publications, update a person, etc.).</li>
 </ul>
 </section>
@@ -3179,6 +3202,17 @@ Example of an “unchanged” event for a team with axis membership
 <hr>
 </section>
 </section>
+</section>
+<section id="queue-crisalid-open-data" class="level2">
+<h2 class="anchored" data-anchor-id="queue-crisalid-open-data">Queue: <code>crisalid-open-data</code></h2>
+<p>crisalid-open-data publishes the public subset of the graph as linked data. It binds one queue, for both modes, to <code>event.structures.structure.*.*</code>. The queue and its dead-letter queue are in <code>definitions.sample.json</code>, and are also declared by the service at startup with the same arguments: change them on both sides or not at all.</p>
+<ul>
+<li>A message is only a signal: the service takes the <code>uid</code> and the <code>public_id</code> from it, and reads everything else from Apollo.</li>
+<li><code>unchanged</code> events are acknowledged and ignored.</li>
+<li>While Apollo or the triple store is unreachable, the current message is kept and retried.</li>
+<li>A message that cannot be handled goes to <code>dlq.crisalid-open-data</code>. These messages are never replayed: fix the cause, run a full pass (<code>rebuild</code>), then purge the queue.</li>
+</ul>
+<hr>
 </section>
 <section id="queues-sovisuplus-interactive-and-sovisuplus-batch" class="level2">
 <h2 class="anchored" data-anchor-id="queues-sovisuplus-interactive-and-sovisuplus-batch">Queues: <code>sovisuplus-interactive</code> and <code>sovisuplus-batch</code></h2>

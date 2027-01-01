@@ -263,6 +263,22 @@
       "destination": "dlq.sovisuplus-batch",
       "destination_type": "queue",
       "routing_key": "sovisuplus-batch"
+    },
+    {
+      "arguments": {},
+      "source": "graph",
+      "vhost": "/",
+      "destination": "crisalid-open-data",
+      "destination_type": "queue",
+      "routing_key": "event.structures.structure.*.*"
+    },
+    {
+      "arguments": {},
+      "source": "dlx.graph",
+      "vhost": "/",
+      "destination": "dlq.crisalid-open-data",
+      "destination_type": "queue",
+      "routing_key": "crisalid-open-data"
     }
   ],
   "exchanges": [
@@ -580,6 +596,28 @@
     },
     {
       "name": "dlq.sovisuplus-batch",
+      "vhost": "/",
+      "type": "classic",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-consumer-timeout": 43200000
+      }
+    },
+    {
+      "name": "crisalid-open-data",
+      "vhost": "/",
+      "type": "classic",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-consumer-timeout": 43200000,
+        "x-dead-letter-exchange": "dlx.graph",
+        "x-dead-letter-routing-key": "crisalid-open-data"
+      }
+    },
+    {
+      "name": "dlq.crisalid-open-data",
       "vhost": "/",
       "type": "classic",
       "durable": true,

@@ -100,3 +100,11 @@ services:
     image: opensearchproject/opensearch:2.11.0
   crisalid-taxi-dashboards:
     image: opensearchproject/opensearch-dashboards:2.11.0
+  # crisalid-open-data (publication of the knowledge graph as linked data)
+  crisalid-open-data:
+    image: crisalidesr/crisalid-open-data:dev
+    environment:
+      - APP_ENV=DEV
+  # open-data-store (triple store of crisalid-open-data)
+  open-data-store:
+    image: ghcr.io/oxigraph/oxigraph:0.5.14

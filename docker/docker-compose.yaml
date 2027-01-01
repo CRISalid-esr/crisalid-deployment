@@ -49,3 +49,9 @@ include:
   - path: ./crisalid-taxi/crisalid-taxi.yaml
     env_file: ./crisalid-taxi/.env
     project_directory: ./crisalid-taxi
+  - path: ./open-data-store/open-data-store.yaml
+    env_file: ./open-data-store/.env
+    project_directory: ./open-data-store
+  - path: ./crisalid-open-data/crisalid-open-data.yaml
+    env_file: ./crisalid-open-data/.env
+    project_directory: ./crisalid-open-data
