@@ -727,7 +727,7 @@ All embedded vocabularies should be reported with `"status": "ok"` and a non-zer
 
 ## 16. 🌍 Start CRISalid Open Data {#start-crisalid-open-data}
 
-[CRISalid Open Data](https://github.com/CRISalid-esr/crisalid-open-data) publishes the public subset of the knowledge graph as linked data, in a triple store. It is optional, and publishes structures only for now.
+[CRISalid Open Data](https://github.com/CRISalid-esr/crisalid-open-data) publishes the public subset of the knowledge graph as linked data, in a triple store. It is optional, and publishes structures and people for now.
 
 It consists of two containers, each behind its own profile:
 
@@ -769,7 +769,7 @@ docker compose \
   up -d
 ```
 
-From then on, the service publishes the structures that change. Publish the others with a full pass, after a dry run that prints every decision and writes nothing:
+From then on, the service publishes the structures and people that change. Publish the others with a full pass, after a dry run that prints every decision and writes nothing:
 
 ```bash
 docker exec crisalid-crisalid-open-data-1 python -m app.cli rebuild --dry-run

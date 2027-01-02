@@ -84,7 +84,7 @@ not affect the other.
 | `sovisuplus-batch` | `graph` | `event.*.*.*.batch` | crisalid-ikg | sovisuplus | DLQ on `dlx.graph` |
 | `dlq.sovisuplus-interactive` | `dlx.graph` | `sovisuplus-interactive` | dead-letter | manual | Dead-letter queue |
 | `dlq.sovisuplus-batch` | `dlx.graph` | `sovisuplus-batch` | dead-letter | manual | Dead-letter queue |
-| `crisalid-open-data` | `graph` | `event.structures.structure.*.*` | crisalid-ikg | crisalid-open-data | DLQ on `dlx.graph`; delete it if the service is stopped for good |
+| `crisalid-open-data` | `graph` | `event.structures.structure.*.*`, `event.people.person.*.*` | crisalid-ikg | crisalid-open-data | DLQ on `dlx.graph`; delete it if the service is stopped for good |
 | `dlq.crisalid-open-data` | `dlx.graph` | `crisalid-open-data` | dead-letter | manual | Dead-letter queue |
 | `crisalid-ikg-publications-batch` | `publications` | `event.references.reference.*.batch` | svp-harvester | crisalid-ikg | DLQ on `dlx.publications` |
 | `dlq.crisalid-ikg-publications-batch` | `dlx.publications` | `crisalid-ikg-publications-batch` | dead-letter | manual | Dead-letter queue |
@@ -1965,7 +1965,7 @@ no
 Bidirectional exchange between crisalid-ikg and downstream consumers (primarily sovisuplus, and crisalid-open-data).
 
 - **crisalid-ikg → sovisuplus**: lifecycle events for people, research units, documents, and harvesting state/results.
-- **crisalid-ikg → crisalid-open-data**: lifecycle events for structures, see
+- **crisalid-ikg → crisalid-open-data**: lifecycle events for structures and people, see
   [Queue: `crisalid-open-data`](#queue-crisalid-open-data).
 - **sovisuplus → crisalid-ikg**: task messages representing user-initiated graph operations (merge documents, fetch
   publications, update a person, etc.).
@@ -2482,8 +2482,9 @@ signalled as `unchanged`.
 ## Queue: `crisalid-open-data` {#queue-crisalid-open-data}
 
 crisalid-open-data publishes the public subset of the graph as linked data. It binds one queue, for both modes, to
-`event.structures.structure.*.*`. The queue and its dead-letter queue are in `definitions.sample.json`, and are also
-declared by the service at startup with the same arguments: change them on both sides or not at all.
+`event.structures.structure.*.*` and `event.people.person.*.*`. The queue and its dead-letter queue are in
+`definitions.sample.json`, and are also declared by the service at startup with the same arguments: change them on both
+sides or not at all.
 
 * A message is only a signal: the service takes the `uid` and the `public_id` from it, and reads everything else from
   Apollo.

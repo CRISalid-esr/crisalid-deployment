@@ -925,7 +925,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td><code>crisalid-open-data</code></td>
 <td><code>graph</code></td>
-<td><code>event.structures.structure.*.*</code></td>
+<td><code>event.structures.structure.*.*</code>, <code>event.people.person.*.*</code></td>
 <td>crisalid-ikg</td>
 <td>crisalid-open-data</td>
 <td>DLQ on <code>dlx.graph</code>; delete it if the service is stopped for good</td>
@@ -2751,7 +2751,7 @@ event.references.retrieval.error.batch</code></pre>
 <p>Bidirectional exchange between crisalid-ikg and downstream consumers (primarily sovisuplus, and crisalid-open-data).</p>
 <ul>
 <li><strong>crisalid-ikg → sovisuplus</strong>: lifecycle events for people, research units, documents, and harvesting state/results.</li>
-<li><strong>crisalid-ikg → crisalid-open-data</strong>: lifecycle events for structures, see <a href="#queue-crisalid-open-data">Queue: <code>crisalid-open-data</code></a>.</li>
+<li><strong>crisalid-ikg → crisalid-open-data</strong>: lifecycle events for structures and people, see <a href="#queue-crisalid-open-data">Queue: <code>crisalid-open-data</code></a>.</li>
 <li><strong>sovisuplus → crisalid-ikg</strong>: task messages representing user-initiated graph operations (merge documents, fetch publications, update a person, etc.).</li>
 </ul>
 </section>
@@ -3205,7 +3205,7 @@ Example of an “unchanged” event for a team with axis membership
 </section>
 <section id="queue-crisalid-open-data" class="level2">
 <h2 class="anchored" data-anchor-id="queue-crisalid-open-data">Queue: <code>crisalid-open-data</code></h2>
-<p>crisalid-open-data publishes the public subset of the graph as linked data. It binds one queue, for both modes, to <code>event.structures.structure.*.*</code>. The queue and its dead-letter queue are in <code>definitions.sample.json</code>, and are also declared by the service at startup with the same arguments: change them on both sides or not at all.</p>
+<p>crisalid-open-data publishes the public subset of the graph as linked data. It binds one queue, for both modes, to <code>event.structures.structure.*.*</code> and <code>event.people.person.*.*</code>. The queue and its dead-letter queue are in <code>definitions.sample.json</code>, and are also declared by the service at startup with the same arguments: change them on both sides or not at all.</p>
 <ul>
 <li>A message is only a signal: the service takes the <code>uid</code> and the <code>public_id</code> from it, and reads everything else from Apollo.</li>
 <li><code>unchanged</code> events are acknowledged and ignored.</li>
