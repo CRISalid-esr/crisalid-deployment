@@ -1303,7 +1303,7 @@ CVS_API_PORT=8005</code></pre>
 </section>
 <section id="start-crisalid-open-data" class="level2">
 <h2 class="anchored" data-anchor-id="start-crisalid-open-data">16. 🌍 Start CRISalid Open Data</h2>
-<p><a href="https://github.com/CRISalid-esr/crisalid-open-data">CRISalid Open Data</a> publishes the public subset of the knowledge graph as linked data, in a triple store. It is optional, and publishes structures only for now.</p>
+<p><a href="https://github.com/CRISalid-esr/crisalid-open-data">CRISalid Open Data</a> publishes the public subset of the knowledge graph as linked data, in a triple store. It is optional, and publishes structures and people for now.</p>
 <p>It consists of two containers, each behind its own profile:</p>
 <ul>
 <li><strong><code>crisalid-open-data</code></strong>: follows the events of the bus and writes to the store what the publication rules allow.</li>
@@ -1342,7 +1342,7 @@ Never publish the port of the store
 <span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--profile</span> crisalid-open-data <span class="dt">\</span></span>
 <span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">--profile</span> open-data-store <span class="dt">\</span></span>
 <span id="cb54-9"><a href="#cb54-9" aria-hidden="true" tabindex="-1"></a>  up <span class="at">-d</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>From then on, the service publishes the structures that change. Publish the others with a full pass, after a dry run that prints every decision and writes nothing:</p>
+<p>From then on, the service publishes the structures and people that change. Publish the others with a full pass, after a dry run that prints every decision and writes nothing:</p>
 <div class="sourceCode" id="cb55"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> exec crisalid-crisalid-open-data-1 python <span class="at">-m</span> app.cli rebuild <span class="at">--dry-run</span></span>
 <span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> exec crisalid-crisalid-open-data-1 python <span class="at">-m</span> app.cli rebuild</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>The report and the logs hold internal identifiers: do not publish them.</p>

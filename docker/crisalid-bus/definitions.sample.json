@@ -274,6 +274,14 @@
     },
     {
       "arguments": {},
+      "source": "graph",
+      "vhost": "/",
+      "destination": "crisalid-open-data",
+      "destination_type": "queue",
+      "routing_key": "event.people.person.*.*"
+    },
+    {
+      "arguments": {},
       "source": "dlx.graph",
       "vhost": "/",
       "destination": "dlq.crisalid-open-data",
