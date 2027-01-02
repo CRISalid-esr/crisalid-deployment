@@ -7,7 +7,7 @@ positions:
   - generic_code: P10
     local_code: VP_RECHERCHE
     labels:
-      fr: "Vice-président·e Recherche"
+      fr: "Vice-président/Vice-présidente Recherche"
       en: "Vice-President for Research"
   # Other labels for a generic position: they replace all its default labels
   - generic_code: D30
