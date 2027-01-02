@@ -2262,7 +2262,7 @@ structures (research units, support units, administrative units).
           "local_code": null,
           "category": "organizational",
           "labels": [
-            {"value": "Directeur·rice", "language": "fr"},
+            {"value": "Directeur/Directrice", "language": "fr"},
             {"value": "Director", "language": "en"}
           ]
         },
